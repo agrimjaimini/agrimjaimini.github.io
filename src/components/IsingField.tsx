@@ -104,10 +104,16 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
             gain = Number(root.getPropertyValue('--spin-gain')) || 1;
         };
 
-        // Full device resolution (iPhones are 3x), and the backing store sized
-        // from the fractional box so it maps 1:1 onto screen pixels
+        // Full device resolution (iPhones are 3x), more while pinch-zoomed (in
+        // half steps, so a pinch doesn't reallocate every frame), and the
+        // backing store sized from the fractional box so it maps 1:1 onto screen pixels
+        let dpr = 0;
+        const pixelRatio = () => {
+            const zoom = Math.max(1, Math.round((window.visualViewport?.scale ?? 1) * 2) / 2);
+            return Math.min((window.devicePixelRatio || 1) * zoom, zoom > 1 ? 6 : 3);
+        };
         const sizeCanvas = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            dpr = pixelRatio();
             const rect = canvas.getBoundingClientRect();
             width = rect.width;
             height = rect.height;
@@ -425,11 +431,19 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
             if (reduced) draw(0, 1);
         };
         watchDensity();
+        // Pinching in leaves the ratio alone but magnifies the canvas
+        const onZoom = () => {
+            if (pixelRatio() === dpr) return;
+            sizeCanvas();
+            if (reduced) draw(0, 1);
+        };
+        window.visualViewport?.addEventListener('resize', onZoom);
 
         const stopThemeWatch = () => {
             themeObserver.disconnect();
             scheme.removeEventListener('change', onTheme);
             density?.removeEventListener('change', onDensity);
+            window.visualViewport?.removeEventListener('resize', onZoom);
         };
 
         // Burn-in: run the chain before the first frame so it opens near equilibrium
