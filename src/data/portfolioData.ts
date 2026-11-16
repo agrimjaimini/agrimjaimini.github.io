@@ -56,6 +56,15 @@ export interface Experience {
 
 export const experience: Experience[] = [
     {
+        // Team and work aren’t known yet, so the printed row has no bullets
+        company: "Stripe",
+        story: "More here once I’ve started.",
+        title: "Software Engineer Intern",
+        duration: "Incoming 2027",
+        location: "San Francisco, CA",
+        points: []
+    },
+    {
         company: "Coinbase",
         story: "I designed and built a GitHub API proxy in Go that gives AI agents and internal tools one high-concurrency way into GitHub. A Redis cache on ETags and conditional requests keeps agent traffic under GitHub’s rate limits, keyed by a hash of each caller’s token so no one is served another’s cache. I worked with the teams moving onto it so the switch took little rework, and gave it Datadog metrics, dashboards, and alerts.",
         title: "Software Engineer Intern",
@@ -287,6 +296,7 @@ export const now: { updated: string; items: NowItem[] } = {
  * printed résumé still uses the full lists.
  */
 export const experienceLines = [
+    "I’m joining [Stripe] in 2027.",
     "In 2026 I was at [Coinbase], building a GitHub API proxy for CI systems and AI agents.",
     "In 2025 I built on-chain bounty payouts at [Ripple] and trained a point-cloud classifier at [Texas Instruments].",
     "Before that, I traced fraud on Ethereum at [Artemis Analytics].",

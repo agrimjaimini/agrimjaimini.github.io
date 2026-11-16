@@ -4,6 +4,8 @@ import Disclosure from './Disclosure';
 import type { MentionItem } from './Mentions';
 
 const year = (duration: string) => {
+    // A role not started yet has one date: "Incoming 2027"
+    if (!duration.includes('–')) return duration.slice(-4);
     const [start, end] = duration.split('–').map((s) => s.trim());
     const startYear = start.slice(-4);
     const endYear = end === 'Present' ? 'Now' : end.slice(-4);
@@ -18,6 +20,7 @@ export const experienceId = (company: string) =>
 
 /** "May 2026 – Aug 2026" → "May–Aug 2026"; across years, "Oct 2024–Jan 2025". */
 const span = (duration: string) => {
+    if (!duration.includes('–')) return duration;
     const [start, end] = duration.split('–').map((s) => s.trim());
     const [startMonth, startYear] = start.split(' ');
     const [endMonth, endYear] = end.split(' ');
