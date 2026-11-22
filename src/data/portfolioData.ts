@@ -274,13 +274,7 @@ export const now: { updated: string; items: NowItem[] } = {
     items: [
         { label: "Reading", works: [{ title: "Dune", by: "Frank Herbert", href: "https://en.wikipedia.org/wiki/Dune_(novel)" }] },
         { label: "Watching", works: [{ title: "Slow Horses", href: "https://en.wikipedia.org/wiki/Slow_Horses_(TV_series)" }] },
-        {
-            label: "Listening to",
-            works: [
-                { title: "For All the Dogs", by: "Drake", href: "https://en.wikipedia.org/wiki/For_All_the_Dogs" },
-                { title: "The Deep 3", href: "https://podcasts.apple.com/us/podcast/the-deep-3-podcast/id1657940794" },
-            ],
-        },
+        { label: "Listening to", works: [{ title: "For All the Dogs", by: "Drake", href: "https://en.wikipedia.org/wiki/For_All_the_Dogs" }] },
         {
             label: "Rewatching",
             works: [{ title: "Luka Dončić", href: "https://www.youtube.com/watch?v=fqSTGIgHabI" }],
