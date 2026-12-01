@@ -45,23 +45,26 @@ a.term {
   white-space: normal;
   text-align: left;
   pointer-events: none;
+  /* A plain fade, in and out: the card doesn't move, it just comes up */
   opacity: 0;
-  transform: translateY(4px) scale(0.98);
-  transform-origin: bottom left;
-  transition: opacity 0.18s ease, transform 0.3s var(--ease-out-expo);
+  transition: opacity 0.25s ease;
 }
 
 @media (hover: hover) {
   .term:hover .card {
     opacity: 1;
-    transform: none;
     transition-delay: 0.08s;
   }
 }
 
 .term:focus-visible .card {
   opacity: 1;
-  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
 }
 
 .wide {

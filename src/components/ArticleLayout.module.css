@@ -28,12 +28,21 @@
   color: var(--text-primary);
 }
 
-/* Article titles lead the page at the name's size: the one step up */
+/* Article titles get a real title's scale: the essay is the one place the
+   site raises its voice */
 .articleTitle {
-  font-size: 20px;
+  font-size: 30px;
   font-weight: 500;
-  line-height: 1.35;
-  margin-bottom: 0.35rem;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  margin-bottom: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .articleTitle {
+    font-size: 24px;
+  }
 }
 
 .meta {

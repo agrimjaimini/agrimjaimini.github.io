@@ -7,7 +7,6 @@ import IsingField from "@/components/IsingField";
 import Lattice from "@/components/Lattice";
 import Morph from "@/components/Morph";
 import ThemeToggle from "@/components/ThemeToggle";
-import Term from "@/components/Term";
 import Disclosure from "@/components/Disclosure";
 import Mentions from "@/components/Mentions";
 import Year from "@/components/Year";
@@ -39,6 +38,8 @@ const person = {
   affiliation: { "@type": "CollegeOrUniversity", name: "Cornell University" },
   sameAs: links.filter((l) => l.href.startsWith("http")).map((l) => l.href),
 };
+
+const SHOW_WRITING = false;
 
 const delay = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
@@ -97,16 +98,7 @@ export default function Home() {
       <div id="intro" className={`cell ${styles.intro} enter`} style={delay(1)}>
         <p className={styles.lead}>
           I build machine learning systems and the infrastructure behind them,
-          and study Computer Science and Mathematics at{" "}
-          <Term
-            title="Cornell University"
-            href="#education-cornell"
-            meta={school.duration.replace("Expected ", "")}
-            lines={[degree, `${school.gpa} GPA`]}
-          >
-            Cornell
-          </Term>
-          .
+          and study Computer Science and Mathematics at Cornell.
         </p>
         {/* The résumé's contact line; on screen these are in the closing sentence */}
         <nav className={styles.links} aria-label="Elsewhere">
@@ -188,14 +180,15 @@ export default function Home() {
         </div>
       </Section>
 
-      {posts.length > 0 && (
+      {/* Hidden until there's more than one post; flip to bring the list back */}
+      {SHOW_WRITING && posts.length > 0 && (
         <Section title="Writing" index={4} list screenOnly>
           <PostList posts={posts} />
         </Section>
       )}
 
       {/* Now: one sentence, dated like a list row */}
-      <Section title="Now" index={5} screenOnly meta={now.updated}>
+      <Section title="Now" index={SHOW_WRITING ? 5 : 4} screenOnly meta={now.updated}>
         <p className={styles.now}>
           {now.items.map((item, i) => (
             <React.Fragment key={i}>

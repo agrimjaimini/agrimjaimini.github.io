@@ -142,6 +142,15 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Wide screens: a figure breaks out of the 600px text column into the margins,
+   as figures do in a paper, while its caption stays on the column's edges */
+@media (min-width: 960px) {
+  .figure {
+    --pad: 120px;
+    margin-inline: -120px;
+  }
+}
+
 /* Math (KaTeX): match the text color, and let wide equations scroll */
 .p :global(.katex),
 .li :global(.katex) {

@@ -66,15 +66,14 @@ export const experience: Experience[] = [
     },
     {
         company: "Coinbase",
-        story: "I designed and built a GitHub API proxy in Go that gives AI agents and internal tools one high-concurrency way into GitHub. A Redis cache on ETags and conditional requests keeps agent traffic under GitHub’s rate limits, keyed by a hash of each caller’s token so no one is served another’s cache. I worked with the teams moving onto it so the switch took little rework, and gave it Datadog metrics, dashboards, and alerts.",
+        story: "I built a GitHub API proxy in Go that gives AI agents and internal tools one high-concurrency way into GitHub. Caching keeps agent traffic under GitHub’s rate limits. I owned it from design through rollout, worked with the teams moving onto it so the switch took little rework, and gave it metrics, dashboards, and alerts.",
         title: "Software Engineer Intern",
         duration: "May 2026 – Aug 2026",
         location: "San Francisco, CA",
         points: [
-            "Owned the design, implementation, and feedback-driven iteration of a generalized GitHub API proxy in Go, giving AI agents and internal tooling one scalable, high-concurrency internal API to GitHub",
+            "Owned the design and implementation of a GitHub API proxy in Go, giving AI agents and internal tooling one scalable, high-concurrency way into GitHub",
             "Coordinated with consuming teams so their existing systems could roll over to the proxy with minimal rework",
-            "Engineered a Redis cache on ETags and conditional requests to keep high-concurrency agent traffic under GitHub’s rate limits, securing it with a keyed hash of each caller’s token in the cache key to block unauthorized cache hits",
-            "Added Datadog metrics, dashboards, and error-rate alerting for observability into proxy health and per-agent traffic"
+            "Added caching to keep high-volume agent traffic under GitHub’s rate limits, plus metrics, dashboards, and alerting for proxy health"
         ]
     },
     {
@@ -291,7 +290,7 @@ export const now: { updated: string; items: NowItem[] } = {
  */
 export const experienceLines = [
     "I’m joining [Stripe] in 2027.",
-    "In 2026 I was at [Coinbase], building a GitHub API proxy for CI systems and AI agents.",
+    "In 2026 I was at [Coinbase], building a GitHub API proxy for AI agents and internal tools.",
     "In 2025 I built on-chain bounty payouts at [Ripple] and trained a point-cloud classifier at [Texas Instruments].",
     "Before that, I traced fraud on Ethereum at [Artemis Analytics].",
 ];
