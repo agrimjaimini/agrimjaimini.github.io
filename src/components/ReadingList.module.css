@@ -37,13 +37,16 @@
     flex-direction: column;
     gap: 6px;
     opacity: 0;
-    transition: opacity 0.2s ease;
+    transform: translateY(4px);
+    transition: opacity 100ms, transform 160ms;
     pointer-events: none;
   }
 
   .item:hover .preview,
   .item:focus-within .preview {
     opacity: 1;
+    transform: none;
+    transition: opacity 150ms ease 100ms, transform 180ms var(--ease-out-expo) 100ms;
   }
 }
 

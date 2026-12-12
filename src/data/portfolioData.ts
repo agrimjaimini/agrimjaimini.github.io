@@ -56,6 +56,14 @@ export interface Experience {
 
 export const experience: Experience[] = [
     {
+        company: "Ramp",
+        story: "More here once I’ve started.",
+        title: "Software Engineer Intern",
+        duration: "Incoming Summer 2027",
+        location: "New York City, NY",
+        points: []
+    },
+    {
         // Team and work aren’t known yet, so the printed row has no bullets
         company: "Stripe",
         story: "More here once I’ve started.",
@@ -100,17 +108,6 @@ export const experience: Experience[] = [
             "Deployed the classifier as a containerized Flask inference API on EC2, using CI/CD for versioned releases and latency monitoring to track response times in production"
         ]
     },
-    {
-        company: "Artemis Analytics",
-        story: "I built a dashboard for exploring Ethereum wallet networks and following funds across more than a million transactions a day. Isolation Forest flagged suspicious wallets and Louvain community detection grouped related addresses, which cut the manual work in fraud investigations.",
-        title: "Software Engineer Intern",
-        duration: "Oct 2024 – Jan 2025",
-        location: "Remote",
-        points: [
-            "Built Ethereum transaction dashboard with NetworkX and PyVis processing 1M+ daily transactions for real-time wallet-network exploration, fund-flow visualization, and volume-based filtering to support fraud investigation workflows",
-            "Integrated anomaly detection with Isolation Forest and Louvain community detection to identify suspicious wallets and cluster related addresses, improving fraud analysis precision and reducing manual investigation time"
-        ]
-    }
 ];
 
 export interface Project {
@@ -122,6 +119,7 @@ export interface Project {
     /** In highlights, `{words|term}` marks words that light up the part of the
         project's figure named `term` (`plain` in lib/format drops the marks). */
     summary: string;
+    teaser?: string;
     description: string;
     tech: string[];
     date?: string;
@@ -135,6 +133,7 @@ export const projects: Project[] = [
         title: "Trace-Accel",
         story: "A trace-driven Rust simulator that estimates {prefill|prefill} and {decode|decode} latency from {compute|compute} and {bandwidth|bandwidth} costs, and says which one {bounds the workload|ridge}. At a batch of {{batch}}, {{chip}} decodes at {{rate}} TFLOP/s.",
         summary: "Simulator for transformer inference",
+        teaser: "Where inference gets slow",
         description: "Trace-driven Rust simulator modeling transformer inference (prefill/decode) on configurable hardware, estimating latency from compute and bandwidth costs to classify workloads as compute- or memory-bound.",
         highlights: [
             "Built a trace-driven Rust simulator modeling transformer inference ({prefill|prefill}/{decode|decode}) on configurable hardware, estimating latency from {compute|compute} and {bandwidth|bandwidth} costs to classify workloads as {compute- or memory-bound|ridge}",
@@ -147,6 +146,7 @@ export const projects: Project[] = [
         title: "Trellis",
         story: "A runtime that splits {software specs|spec} into {dependency-aware parallel tasks|tasks}, runs each coding agent in its own git worktree, and holds {every merge|main} for {automated review and human approval|review}. Agents learn across tasks from a graph-and-vector memory of past runs, decisions, and review outcomes, kept in SQLite.",
         summary: "Multi-agent orchestration runtime",
+        teaser: "Coding agents working in parallel",
         description: "Runtime that splits software specs into dependency-aware parallel tasks, runs workers in git worktrees, and gates merges on automated and human review, with Claude Code and Codex as pluggable backends.",
         highlights: [
             "Built a runtime that splits {software specs|spec} into {dependency-aware parallel tasks|tasks}, runs AI coding agents in isolated git worktrees, and gates {every merge|main} behind {automated code review and human approval|review}",
@@ -159,6 +159,7 @@ export const projects: Project[] = [
         title: "Lore",
         story: "A shared research memory that AI agents pay to read, per query, through x402 micropayments, with 80% going to whoever did the research. Each query ranks cached results by {similarity|similarity}, {freshness|freshness}, and {an LLM judge’s grade|quality}, then {serves the best one or researches again|threshold}.",
         summary: "Shared memory market for AI agents",
+        teaser: "A marketplace for AI research",
         description: "Shared research-memory layer where AI agents cache and resell deep-research results, paying per retrieval via x402 machine-to-machine micropayments.",
         highlights: [
             "Built a shared research-memory platform where AI agents cache and resell deep-research results: pgvector {semantic search|similarity} ranks memories by similarity, {freshness decay|freshness}, and {LLM-judge quality|quality} to {serve a hit or trigger re-research|threshold}",
@@ -171,6 +172,7 @@ export const projects: Project[] = [
         title: "EuclidRL",
         story: "The model is Qwen2.5-Math-1.5B, trained on the recipe from DeepSeek-Prover-V1.5. After supervised fine-tuning, GRPO samples {32 proofs|group} of each theorem and {Lean checks every one|reward}: 1 if it verifies, 0 if not. Each proof is pushed by {how it scored against its group|advantage}, so no critic model is needed. A group that all passes or all fails teaches nothing.",
         summary: "RL theorem prover in Lean 4",
+        teaser: "Teaching a model to prove theorems",
         description: "Cornell Data Science pipeline that fine-tunes Qwen2.5-Math-1.5B on Lean 4 proofs, then trains it with GRPO on binary rewards from the Lean verifier, following DeepSeek-Prover-V1.5.",
         highlights: [
             "Worked in a Cornell Data Science team on an SFT + RL pipeline that teaches Qwen2.5-Math-1.5B to write Lean 4 proofs, following DeepSeek-Prover-V1.5",
@@ -184,6 +186,7 @@ export const projects: Project[] = [
         title: "DPO Alignment Stack",
         story: "SFT and DPO trainers in PyTorch that preference-tune Mistral 7B on Anthropic’s HH data, with bfloat16 and gradient checkpointing for memory-efficient runs on an A100. The {DPO loss|loss} pushes hardest on the pairs the model gets wrong, and the evals track preference accuracy, {reward margin|margin}, and perplexity.",
         summary: "Preference-tuning Mistral 7B (DPO)",
+        teaser: "Teaching Mistral which answers people prefer",
         description: "Built Direct Preference Optimization training stack on Anthropic HH preferences with SFT pretraining and DPO fine-tuning loops using custom PyTorch trainers. Added mixed-precision/bfloat16, gradient checkpointing, and tokenizer/model consistency guards for stable, memory-efficient Mistral 7B runs. Delivered Colab-ready configs with CLI overrides plus evaluation for preference accuracy, reward margin, perplexity, and qualitative generations in a YAML-driven A100 workflow.",
         highlights: [
             "Engineered preprocessing for prompt/chosen/rejected triples with preference dataloaders and {DPO loss computation|loss}",
@@ -211,6 +214,7 @@ export const projects: Project[] = [
         title: "OCaml-Git",
         story: "A Git-style version control system in OCaml, with staging, branching, and remote push and pull. Storage is content-addressed: {blobs|blobs}, {trees|trees}, and {commits|commits} are filed under the digest of their contents for O(1) lookups. Built test-first with OUnit.",
         summary: "Git-style version control in OCaml",
+        teaser: "Rebuilding Git from scratch",
         description: "OCaml-built Git-style VCS with staging, branching, and remote push/pull. Content-addressable storage with digest hashing for O(1) lookups; hardened via TDD with OUnit.",
         highlights: [
             "Built OCaml Git-like VCS with staging, branching, and remote push/pull support",
@@ -289,10 +293,9 @@ export const now: { updated: string; items: NowItem[] } = {
  * printed résumé still uses the full lists.
  */
 export const experienceLines = [
-    "I’m joining [Stripe] in 2027.",
-    "In 2026 I was at [Coinbase], building a GitHub API proxy for AI agents and internal tools.",
-    "In 2025 I built on-chain bounty payouts at [Ripple] and trained a point-cloud classifier at [Texas Instruments].",
-    "Before that, I traced fraud on Ethereum at [Artemis Analytics].",
+    { year: "2027", text: "I’ll join [Stripe] in San Francisco and spend the summer at [Ramp] in NYC." },
+    { year: "2026", text: "At [Coinbase], I built a GitHub API proxy for AI agents and internal tools." },
+    { year: "2025", text: "I built bounty payouts at [Ripple] and trained a 3D classifier at [Texas Instruments]." },
 ];
 
 export const educationLines = [
@@ -300,8 +303,10 @@ export const educationLines = [
 ];
 
 export const projectLines = [
-    "Lately I’ve been building [Trellis], a runtime for parallel coding agents, and [Lore], a memory market that AI agents pay to read.",
-    "[Trace-Accel] simulates transformer inference on configurable hardware.",
-    "In 2025 I worked on [EuclidRL] with Cornell Data Science, training a small model to prove theorems in Lean.",
-    "Earlier, I preference-tuned Mistral 7B with [DPO Alignment Stack|DPO] and wrote a Git clone in [OCaml-Git|OCaml].",
+    "[Trellis]",
+    "[Lore]",
+    "[Trace-Accel]",
+    "[EuclidRL]",
+    "[DPO Alignment Stack|DPO]",
+    "[OCaml-Git]",
 ];

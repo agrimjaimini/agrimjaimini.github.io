@@ -6,7 +6,7 @@
 
 .address,
 .copied {
-  transition: opacity 0.15s ease;
+  transition: opacity 160ms ease;
 }
 
 .copied {

@@ -12,7 +12,7 @@ export default function NotFound() {
         </p>
       </div>
       <div className="cell ruled" style={{ padding: 0 }}>
-        <IsingField linked={false} fixedC={0.18} />
+        <IsingField fixedC={0.18} />
       </div>
       <div className="cell">
         <Link href="/" className="link">Back home</Link>

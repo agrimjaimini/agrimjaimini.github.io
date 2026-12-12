@@ -1,32 +1,19 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
-import { Geist_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
 import Script from 'next/script'
+import LinkOrigins from '@/components/LinkOrigins'
 import ConsoleNote from '@/components/ConsoleNote'
 
-// Switzer (Fontshare, free license), self-hosted so the site doesn't depend on their CDN
+import { GeistMono } from 'geist/font/mono'
+
 const switzer = localFont({
   src: [
-    { path: './fonts/Switzer-Regular.woff2', weight: '400', style: 'normal' },
     { path: './fonts/Switzer-Medium.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/Switzer-Regular.woff2', weight: '400', style: 'normal' },
   ],
   variable: '--font-switzer',
   display: 'swap',
-})
-// Italic only sets titles of works in Now, near the end of the page, so it
-// loads when used instead of being preloaded with the faces above the fold
-const switzerItalic = localFont({
-  src: './fonts/Switzer-Italic.woff2',
-  weight: '400',
-  style: 'italic',
-  variable: '--font-switzer-italic',
-  display: 'swap',
-  preload: false,
-})
-const geistMono = Geist_Mono({
-  subsets: ['latin'],
-  variable: '--font-geist-mono',
 })
 
 const themeScript = `try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`
@@ -35,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://agrimjaimini.com'),
   title: {
     default: 'Agrim Jaimini',
-    template: '%s — Agrim Jaimini',
+    template: '%s · Agrim Jaimini',
   },
   description: 'Building machine learning systems and the infrastructure behind them. CS & Math at Cornell.',
   openGraph: {
@@ -57,7 +44,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#fbfbfa' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d0d0d' },
+    { media: '(prefers-color-scheme: dark)', color: '#141414' },
   ],
 }
 
@@ -67,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${switzer.variable} ${switzerItalic.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${switzer.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <head>
         {/* Apply a saved theme before first paint to avoid a flash */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
@@ -75,6 +62,7 @@ export default function RootLayout({
       <body>
         {children}
         <ConsoleNote />
+        <LinkOrigins />
         {/* Umami analytics: cookieless; production builds only, loaded once the page is idle */}
         {process.env.NODE_ENV === 'production' && (
           <Script

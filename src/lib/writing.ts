@@ -46,6 +46,7 @@ export function getAllPosts(): WritingPostMetadata[] {
 }
 
 export function getPostBySlug(slug: string): WritingPost | null {
+  if (slug.startsWith('_') && process.env.NODE_ENV === 'production') return null;
   try {
     const fullPath = path.join(postsDirectory, `${slug}.mdx`);
     const fileContents = fs.readFileSync(fullPath, 'utf8');
@@ -79,4 +80,11 @@ export function getAllPostSlugs(): string[] {
   return fileNames
     .filter(fileName => fileName.endsWith('.mdx') && (includeDrafts || !fileName.startsWith('_')))
     .map(fileName => fileName.replace(/\.mdx$/, ''));
+}
+
+// Next static export needs at least one parameter even when every post is a draft.
+// The reserved slug resolves to notFound() and never exposes a draft.
+export function writingParams() {
+  const slugs = getAllPostSlugs();
+  return (slugs.length ? slugs : ['__empty']).map(slug => ({ slug }));
 }

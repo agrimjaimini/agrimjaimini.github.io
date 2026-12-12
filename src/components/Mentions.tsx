@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import ProjectMark from './ProjectMark';
 import { FocusContext } from './ProjectFigure';
 import styles from './Mentions.module.css';
 
@@ -7,6 +8,7 @@ export interface MentionItem {
     key: string;
     /** Anchor on the name, so a citation elsewhere can jump to it and open it. */
     id?: string;
+    summary?: string;
     /** The dateline's words: a role and place, a degree. */
     sub?: string;
     /** The dateline's figures: dates, a stack, a GPA (set in mono). */
@@ -79,10 +81,12 @@ function Rich({
 
 /** A line's entry, which keeps showing while its panel closes around it. */
 function Panel({
+    id,
     item,
     open,
     slots,
 }: {
+    id: string;
     item: MentionItem | undefined;
     open: boolean;
     slots: Record<string, React.ReactNode>;
@@ -99,13 +103,13 @@ function Panel({
         const ro = new ResizeObserver(measure);
         ro.observe(inner);
         return () => ro.disconnect();
-    }, []);
+    }, [item?.key]);
 
     const figures = [item?.meta, item?.note].filter(Boolean).join(' · ');
 
     return (
         // `inert` while closed, so its links can't be tabbed into while hidden
-        <div className={styles.panel} data-open={open} style={{ height: open ? height : 0 }} inert={!open}>
+        <div id={id} className={styles.panel} data-open={open} style={{ height: open ? height : 0 }} inert={!open}>
             <div ref={innerRef} className={styles.inner}>
                 {item && (
                     // Keyed, so each entry plays its own entrance. One voice from top to
@@ -119,7 +123,7 @@ function Panel({
                             </span>
                             {item.link && (
                                 <a href={item.link.href} target="_blank" rel="noopener noreferrer" className={styles.noteLink}>
-                                    {item.link.label} ↗
+                                    {item.link.label} <span className={styles.arrow} aria-hidden>↗</span>
                                 </a>
                             )}
                         </p>
@@ -138,7 +142,7 @@ function Panel({
                                     </ul>
                                 </div>
                             ))
-                        ) : (
+                        ) : item.points.length ? (
                             <ul className={`${styles.points} ${item.columns ? styles.columns : ''}`}>
                                 {item.points.map((point, j) => (
                                     <li key={j}>
@@ -146,7 +150,7 @@ function Panel({
                                     </li>
                                 ))}
                             </ul>
-                        )}
+                        ) : null}
                         <FocusContext value={focus}>{item.figure}</FocusContext>
                     </div>
                 )}
@@ -165,18 +169,20 @@ export default function Mentions({
     items,
     slots = {},
 }: {
-    lines: string[];
+    lines: Array<string | { text: string; year: string }>;
     items: MentionItem[];
     /** Live pieces of a sentence, such as a number to drag, by the key a line names them with. */
     slots?: Record<string, React.ReactNode>;
 }) {
+    const panelId = React.useId();
     const [open, setOpen] = useState<string | null>(null);
     // What each line last showed, so a closing panel keeps its content
     const [shown, setShown] = useState<Record<number, string>>({});
 
     // Parse once per render: each line's pieces, and which line every marked name is on
     const where = new Map<string, { line: number }>();
-    const parsed = lines.map((text, line) => {
+    const parsed = lines.map((entry, line) => {
+        const { text, year } = typeof entry === "string" ? { text: entry, year: undefined } : entry;
         const parts: Part[] = [];
         let at = 0;
         for (const m of text.matchAll(TOKEN)) {
@@ -196,7 +202,7 @@ export default function Mentions({
             }
         }
         if (at < text.length) parts.push(text.slice(at));
-        return parts;
+        return { parts, year };
     });
 
     const select = (key: string | null) => {
@@ -204,18 +210,29 @@ export default function Mentions({
         const at = key ? where.get(key) : undefined;
         if (key && at) setShown((prev) => ({ ...prev, [at.line]: key }));
     };
-    // Opening one entry can close another above it; keep the name that was
-    // clicked where it is while the panels glide, rather than let it jump
+    // Keep the selected label in place when the panel above it folds away.
+    // Compensate for layout changes only, so a touch or wheel scroll stays responsive.
+    const holding = useRef(0);
+    useEffect(() => () => cancelAnimationFrame(holding.current), []);
     const toggle = (key: string, name: HTMLElement) => {
-        const top = name.getBoundingClientRect().top;
+        cancelAnimationFrame(holding.current);
         select(open === key ? null : key);
-        let frames = 45; // about as long as the panels take
-        const hold = () => {
-            const drift = name.getBoundingClientRect().top - top;
-            if (Math.abs(drift) > 0.5) window.scrollBy({ top: drift, behavior: 'instant' });
-            if (--frames > 0) requestAnimationFrame(hold);
+        if (!open || (where.get(open)?.line ?? 0) >= (where.get(key)?.line ?? 0)) return;
+        let pageTop = name.getBoundingClientRect().top + window.scrollY;
+        let start: number | undefined;
+        const hold = (now: number) => {
+            start ??= now;
+            const next = name.getBoundingClientRect().top + window.scrollY;
+            const delta = next - pageTop;
+            if (Math.abs(delta) >= 0.5) {
+                window.scrollBy({ top: delta, behavior: 'instant' });
+                pageTop = next;
+            }
+            if (now - start < 300 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                holding.current = requestAnimationFrame(hold);
+            }
         };
-        requestAnimationFrame(hold);
+        holding.current = requestAnimationFrame(hold);
     };
 
     // A citation (e.g. #experience-coinbase in the intro) opens its entry
@@ -234,39 +251,51 @@ export default function Mentions({
 
     return (
         <div className={styles.mentions}>
-            {parsed.map((parts, line) => {
+            {parsed.map(({ parts, year }, line) => {
                 const key = shown[line];
                 return (
-                    <div key={line} className={styles.stop}>
-                        <p className={styles.line}>
-                            {parts.map((part, k) => {
-                                if (typeof part === 'string') return <React.Fragment key={k}>{part}</React.Fragment>;
-                                if ('slot' in part) return <React.Fragment key={k}>{part.slot}</React.Fragment>;
-                                const { item, label } = part;
-                                return (
-                                    <span
-                                        key={k}
-                                        id={item.id}
-                                        role="button"
-                                        tabIndex={0}
-                                        className={styles.name}
-                                        aria-expanded={open === item.key}
-                                        onClick={(e) => toggle(item.key, e.currentTarget)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === ' ') {
-                                                e.preventDefault();
-                                                toggle(item.key, e.currentTarget);
-                                            } else if (e.key === 'Escape') {
-                                                select(null);
-                                            }
-                                        }}
-                                    >
-                                        {label}
-                                    </span>
-                                );
-                            })}
+                    <div key={line} className={styles.stop} onKeyDown={event => {
+                        if (event.key !== 'Escape' || openLine !== line) return;
+                        const trigger = event.currentTarget.querySelector<HTMLElement>('[aria-expanded="true"]');
+                        trigger?.focus({ preventScroll: true });
+                        select(null);
+                    }}>
+                        <p className={year ? styles.dated : styles.line}>
+                            <span>
+                                {parts.map((part, k) => {
+                                    if (typeof part === 'string') return <React.Fragment key={k}>{part}</React.Fragment>;
+                                    if ('slot' in part) return <React.Fragment key={k}>{part.slot}</React.Fragment>;
+                                    const { item, label } = part;
+                                    return (
+                                        <span
+                                            key={k}
+                                            id={item.id}
+                                            role="button"
+                                            tabIndex={0}
+                                            className={item.summary ? styles.project : styles.name}
+                                            aria-expanded={open === item.key}
+                                            aria-controls={`${panelId}-${line}`}
+                                            onClick={(e) => toggle(item.key, e.currentTarget)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    toggle(item.key, e.currentTarget);
+                                                }
+                                            }}
+                                        >
+                                            {item.summary ? <>
+                                                <ProjectMark name={item.key} />
+                                                <span data-underline className={styles.projectName}>{label}</span>
+                                                <span className={styles.summary}>{item.summary}</span>
+                                            </> : label}
+                                        </span>
+                                    );
+                                })}
+                            </span>
+                            {year && <span className={`mono ${styles.year}`}>{year}</span>}
                         </p>
                         <Panel
+                            id={`${panelId}-${line}`}
                             item={items.find((i) => i.key === key)}
                             open={openLine === line}
                             slots={slots}

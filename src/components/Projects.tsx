@@ -35,6 +35,7 @@ export const projectItems: MentionItem[] = projects.map((project) => {
     const href = project.github ?? project.demo;
     return {
         key: project.title,
+        summary: project.teaser ?? project.summary,
         // The dateline is figures only: the sentence already says what it is
         meta: project.date,
         note: project.tech.join(' · '),

@@ -1,86 +1,30 @@
-/* A small clock face across from the name; its place and time in words
-   slide in beside it on hover, focus, or a tap */
 .clock {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  align-self: center;
-  color: var(--text-dim);
-  cursor: default;
+  gap: 9px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  min-height: 44px;
+  transition: color 160ms ease;
 }
 
-.face {
-  display: block;
-  width: 16px;
-  height: 16px;
-  overflow: visible;
-}
-
-.rim {
-  fill: none;
-  stroke: var(--text-dim);
-  stroke-width: 1;
-}
-
-.hour,
-.minute {
-  stroke: var(--text-primary);
-  stroke-linecap: round;
-}
-
-.hour {
-  stroke-width: 1.4;
-}
-
-.minute {
-  stroke-width: 1;
-}
-
-.label {
-  /* Hung to the left of the face, outside the button's box, so only the face
-     itself answers the pointer */
-  position: absolute;
-  right: calc(100% + 0.6rem);
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-  font-family: var(--font-mono);
-  font-size: var(--mono-size);
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
+.labels {
+  display: grid;
+  justify-items: end;
   white-space: nowrap;
+}
+
+.labels > span {
+  grid-area: 1 / 1;
+  transition: opacity 150ms ease, transform 180ms var(--ease-out-expo);
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
   opacity: 0;
-  transform: translateX(4px);
-  transition:
-    opacity 0.25s ease,
-    transform 0.35s var(--ease-out-expo);
+  transform: translateY(3px);
 }
 
-.clock:hover .label,
-.clock:focus-visible .label,
-.clock[data-open] .label {
-  opacity: 1;
-  transform: none;
-}
-
-/* The face is 16px; on touch screens it answers a 44px area around it */
-@media (pointer: coarse) {
-  .clock::after {
-    content: '';
-    position: absolute;
-    inset: -14px;
-  }
-}
-
-.clock:focus-visible {
-  outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .label {
-    transition: none;
-    transform: none;
-  }
-}
+.clock[aria-expanded=true] { color: var(--text-primary); }
+.clock[aria-expanded=true] .labels > :first-child { opacity: 0; transform: translateY(-3px); }
+.clock[aria-expanded=true] .time { opacity: 1; transform: none; }

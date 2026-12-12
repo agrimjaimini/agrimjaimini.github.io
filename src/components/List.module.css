@@ -22,8 +22,8 @@
 
 /* Dim siblings while one row is hovered */
 @media (hover: hover) {
-  .list:hover > .item {
-    opacity: 0.45;
+  .list:has(.row:hover) > .item {
+    opacity: 0.68;
   }
 
   .list:hover > .item:hover {
@@ -32,7 +32,7 @@
 }
 
 .item {
-  transition: opacity 0.25s ease;
+  transition: opacity 160ms ease;
 }
 
 /* A row reached from a citation in the intro lands a quarter of the way down
@@ -52,7 +52,6 @@
   gap: 1rem;
   padding: 10px;
   border-radius: 8px;
-  transition: background 0.2s ease;
 }
 
 
@@ -74,7 +73,7 @@
 .title {
   flex-shrink: 0;
   color: var(--text-primary);
-  font-weight: 500;
+  font-weight: 400;
   text-wrap: balance;
 }
 
@@ -92,7 +91,6 @@
 
 .more .sub {
   color: var(--text-dim);
-  transition: color 0.2s;
 }
 
 .more:hover .sub {
@@ -108,7 +106,6 @@
 
 /* Previews of the detail fade out once the row is open */
 .preview {
-  transition: opacity 0.25s ease;
 }
 
 .row[aria-expanded='true'] .preview {
@@ -129,10 +126,10 @@
      dotted line draws in from the title, marking the row being read. */
   opacity: 0;
   clip-path: inset(0 100% 0 0);
-  transition: opacity 0.2s ease, clip-path 0.3s var(--ease-out-expo);
+  transition: clip-path 220ms var(--ease-out-expo), opacity 150ms;
 }
 
-.row:hover .leader,
+.row:is(:hover, :focus-visible) .leader,
 .row[aria-expanded='true'] .leader {
   opacity: 0.9;
   clip-path: inset(0 0 0 0);
@@ -146,7 +143,6 @@
   margin-top: 6px;
   color: var(--spin);
   opacity: 0.7;
-  transition: opacity 0.25s ease;
 }
 
 .row:hover .glyph {
@@ -166,7 +162,6 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 0.3s var(--ease-out-expo), opacity 0.2s ease, visibility 0.3s;
   visibility: hidden;
 }
 
@@ -190,33 +185,23 @@
 }
 
 /* Opened detail settles in as a quick cascade */
-@keyframes settle {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
+
 
 .detail[data-open='true'] li,
 .detail[data-open='true'] .tags {
-  animation: settle 0.25s var(--ease-out-expo) both;
-  animation-delay: calc(var(--j, 0) * 30ms + 40ms);
 }
 
 .detail[data-open='true'] .tags {
-  animation-delay: 140ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .detail,
   .plus::before,
   .plus::after {
-    transition: none;
   }
 
   .detail[data-open='true'] li,
   .detail[data-open='true'] .tags {
-    animation: none;
   }
 }
 
@@ -270,7 +255,6 @@
 
 .detailLink {
   color: var(--text-secondary);
-  transition: color 0.2s;
 }
 
 .detailLink:hover {
@@ -288,7 +272,6 @@
   text-align: center;
   color: var(--text-dim);
   opacity: 0;
-  transition: opacity 0.2s, color 0.2s;
 }
 
 /* A drawn plus whose vertical bar turns flat into a minus when open */
@@ -308,7 +291,6 @@
   height: 1px;
   background: currentColor;
   transform: translate(-50%, -50%);
-  transition: transform 0.35s var(--ease-out-expo);
 }
 
 .plus::after {
@@ -409,7 +391,6 @@
 
   .detail li,
   .detail .tags {
-    animation: none !important;
   }
 
   .moreItem,

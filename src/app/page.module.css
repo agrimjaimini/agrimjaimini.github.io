@@ -1,199 +1,119 @@
-/* Header */
-.header {
+.header, .footer, .footerLinks, .social {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding-top: calc(var(--pad) + 2.5rem);
-  /* The name leads straight into the introduction */
+}
+
+.header {
+  padding-top: clamp(48px, 9vh, 108px);
   padding-bottom: 0;
 }
 
-/* One step above the body, same family: the page's only change of size */
-/* Ithaca's time across from the name, like a dateline */
-.clock {
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-}
-
 .name {
-  /* Larger and lighter: the size carries it, so the weight doesn't have to */
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -.035em;
 }
 
-/* Signal field strip */
-/* Fig. 1 lives inside the column like any other block; its caption insets to 0 */
-.visual {
-  padding-top: 0;
-  padding-bottom: var(--pad);
-}
-
-.visual figure {
-  --pad: 0px;
-}
-
-/* Intro */
 .intro {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  /* 28px from the name's line to the lead's, the same step as above the links */
-  padding-top: 22px;
-  /* Match the rhythm between sections */
-  padding-bottom: var(--pad);
-  /* A ↩ from a cited row lands with the name back in view */
-  scroll-margin-top: 8rem;
+  display: grid;
+  gap: 6px;
+  padding-block: 19px 28px;
+  letter-spacing: -.012em;
 }
 
-/* The opening sentence leads by color alone: ink, at the body size */
 .lead {
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: -.015em;
   color: var(--text-primary);
 }
 
-.em {
-  color: var(--text-primary);
-  font-weight: 500;
+.links { display: none; }
+
+.visual {
+  padding-block: 0 24px;
 }
 
-/* Only on paper, as the résumé's contact line; on screen the links live in
-   the closing sentence, so the page opens on the intro and Fig. 1 */
-.links {
-  display: none;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin-top: 6px;
-}
+.section { padding-block: 26px; letter-spacing: -.01em; }
 
-/* Sections */
-/* Generous room between sections, so each one stands on its own */
-.section {
-  padding-top: var(--pad);
-  padding-bottom: var(--pad);
-}
-
-/* The personal sections after the résumé ones (Writing, Now) are short, so
-   they sit a step closer together; the group still opens on the full gap */
-.personal {
-  padding-top: calc(var(--pad) * 0.7);
-  padding-bottom: calc(var(--pad) * 0.7);
-}
-
-.section:not(.personal) + .personal {
-  padding-top: var(--pad);
-}
-
-/* Headings in ink, content in gray: the page's outline reads at a glance */
 .heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  /* Clearly more than the step between rows (26px line to line), so the
-     heading doesn't read as the list's first row */
-  margin-bottom: 1.25rem;
-  font-size: 15px;
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: .005em;
+  margin-bottom: 10px;
   font-weight: 500;
-  color: var(--text-primary);
-  transition: color 0.4s ease;
-}
-
-/* Now: verbs in gray, titles in ink, read as one sentence */
-.now {
-  padding-top: 10px;
-}
-
-.nowTitle {
-  color: var(--text-primary);
-}
-
-/* Titles of works, set in italic as in print */
-.work {
-  font-family: var(--font-switzer-italic), var(--font-sans);
-  font-style: italic;
-}
-
-/* Right edge of a heading: a date in the list rows' meta column */
-.headingMeta {
-  color: var(--text-dim);
-}
-
-/* Contact: the closing sentence, set off by the same space as a section */
-.contact {
-  padding-top: var(--pad);
-  padding-bottom: var(--pad);
-}
-
-/* Footer */
-/* One section gap (~96px line to line) below the closing sentence; the 12px
-   stands in for the row padding a section's last line would have */
-.footer {
-  margin-top: calc(var(--pad) + 12px);
   display: flex;
   justify-content: space-between;
+}
+
+@media screen and (min-width: 980px) {
+  .heading {
+    position: absolute;
+    right: calc(100% - var(--pad) + 42px);
+    top: 29px;
+    flex-direction: column;
+    gap: 4px;
+    width: 92px;
+  }
+  .listSection .heading { top: 38px; }
+}
+
+.nowTitle { color: var(--text-primary); }
+
+.social {
+  justify-content: flex-start;
+  gap: 6px 20px;
   flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  padding-top: 1.25rem;
-  padding-bottom: 3rem;
-  font-size: var(--small-size);
-  letter-spacing: var(--tracking-small);
+  font-size: 15px;
+}
+
+.visual canvas { height: 130px; }
+
+.signature {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  opacity: .72;
+  mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent);
+}
+
+.footer {
+  padding-block: 12px 48px;
+  gap: 24px;
+  font-size: 13px;
   color: var(--text-dim);
 }
 
-.footerLinks {
-  display: flex;
-  gap: 1.25rem;
-}
+.footerLinks { gap: 20px; white-space: nowrap; flex-shrink: 0; }
+.footerLink { transition: color 160ms; }
+.upArrow { display: inline-block; vertical-align: .05em; transition: transform 180ms var(--ease-out-expo); }
+.footerLink:is(:hover,:focus-visible) .upArrow { transform: translateY(-2px); }
+.footerLink:hover { color: var(--accent); }
 
-.footerLink {
-  font: inherit;
-  transition: color 0.2s;
-}
-
-.upArrow {
-  display: inline-block;
-  transition: transform 0.3s var(--ease-out-expo);
-}
-
-.footerLink:hover .upArrow {
-  transform: translateY(-2px);
-}
-
-.footerLink:hover {
-  color: var(--text-primary);
-}
-
-/* On touch screens a footer control answers a finger-sized area (about 44px
-   tall) around its words, without moving them */
-@media (pointer: coarse) {
-  .footerLink {
-    position: relative;
-  }
-
-  .footerLink::after {
-    content: '';
-    position: absolute;
-    inset: -12px -8px;
-  }
-}
-
-/* Phones: sections sit 60px apart, so the heading's step down tightens with them */
 @media (max-width: 600px) {
-  .heading {
-    margin-bottom: 1rem;
-  }
+  .section { padding-block: 21px; }
+  .intro { padding-block: 18px 26px; }
+  .header { padding-top: 32px; flex-wrap: wrap; gap: 0 8px; }
+  .footerLinks { gap: 14px; }
+  .social { gap: 4px 14px; font-size: 14px; }
+  .social > :first-child { flex-basis: 100%; background: none; }
+  .visual canvas { height: 110px; }
 }
 
-@media (max-width: 520px) {
-  .header {
-    padding-top: calc(var(--pad) + 1.5rem);
+@media (pointer: coarse) {
+  .social > *, .footerLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 
 @media print {
   .links {
     display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
   }
 
   /* Across from the name, like the date on a letterhead */
@@ -207,10 +127,12 @@
 
   /* On paper the name keeps Medium, like a letterhead */
   .name {
+    font-family: var(--font-sans);
     font-size: 14pt;
-    font-weight: 500;
+    font-weight: 400;
   }
 
+  .lead { font-size: inherit; }
   .intro {
     gap: 0.4rem;
     padding-bottom: 6px;
@@ -224,7 +146,7 @@
   .listSection .heading {
     position: static !important;
     margin-bottom: 2px;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--text-primary);
     border-bottom: 1px solid var(--border);
     break-after: avoid;

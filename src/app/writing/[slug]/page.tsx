@@ -5,7 +5,7 @@ import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import ArticleLayout from '@/components/ArticleLayout';
 import { MDXComponents } from '@/components/MDXComponents';
-import { getPostBySlug, getAllPostSlugs } from '@/lib/writing';
+import { getPostBySlug, writingParams } from '@/lib/writing';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
@@ -15,11 +15,8 @@ interface PostPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const slugs = getAllPostSlugs();
-  return slugs.map((slug) => ({
-    slug,
-  }));
+export function generateStaticParams() {
+    return writingParams();
 }
 
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {

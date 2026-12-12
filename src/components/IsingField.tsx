@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { useEffect, useId, useRef, useState } from 'react';
+import { cityAt } from '@/lib/location';
 import { C_CRITICAL } from '@/lib/ising';
 import { getManualC, hasReadingListeners, publishReading, setLiveC, setManualC } from '@/lib/isingFeed';
 import CSlider from './CSlider';
@@ -16,8 +16,8 @@ const QUENCH_LIFE = 2.4; // seconds a click keeps its spot cold
 const MAX_QUENCHES = 32; // a dragged stroke leaves a trail of them
 // The opening: a silent field, one flipped spin, and a front that spreads from it
 const NUCLEUS_IN = 0.35; // seconds for the quiet field to fade in
-const NUCLEUS_HOLD = 0.65; // seconds the single flipped spin sits alone
-const FRONT_SPREAD = 2.4; // seconds for the front to cross the field
+const NUCLEUS_HOLD = 0.15; // seconds the single flipped spin sits alone
+const FRONT_SPREAD = 1.15; // seconds for the front to cross the field
 const FRONT_BAND = 5; // px half-width of the front: about one row of spins
 const FRONT_WOBBLE = 0.08; // how far the front strays from a circle, as a fraction of its radius
 const FRONT_GRAIN = 3; // px of per-spin roughness along the front
@@ -35,8 +35,7 @@ const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p 
  * min{1, w(y)/w(x)} = min{1, exp(c · (y(r) − x(r)) · Σ_{(r,v)∈∂r} x(v))}.
  */
 interface IsingFieldProps {
-    /** Point the caption at the write-up; turn off when embedded in that post. */
-    linked?: boolean;
+    signatureId?: string;
     /** Hold c fixed instead of drifting it across the critical point. */
     fixedC?: number;
     /** Drift c only between these two values, rather than well past the critical
@@ -49,9 +48,11 @@ interface IsingFieldProps {
     /** Open on a silent field where one flipped spin nucleates a front that
         spreads out and leaves the live state behind it. */
     nucleate?: boolean;
+    /** Use the default figure readout, hide it, or supply a short caption. */
+    caption?: React.ReactNode;
 }
 
-export default function IsingField({ linked = true, fixedC, range, intro = true, control = false, nucleate = false }: IsingFieldProps) {
+export default function IsingField({ signatureId, fixedC, range, intro = true, control = false, nucleate = false, caption = true }: IsingFieldProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const cRef = useRef<HTMLSpanElement>(null);
     const acceptRef = useRef<HTMLSpanElement>(null);
@@ -96,12 +97,54 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
         const pointer = { x: -1e4, y: -1e4, strength: 0 };
         const quenches: { x: number; y: number; t: number }[] = [];
         let ink = '#000';
+        let accent = ink;
         let gain = 1;
+
+        // Keep a snapshot of the last stroke even as the simulation melts it.
+        const signature = signatureId ? document.getElementById(signatureId) : null;
+        let snapshot: { spins: Int8Array; cols: number; rows: number } | undefined;
+        const paintSignature = () => {
+            if (!(signature instanceof HTMLCanvasElement) || !snapshot) return;
+            const pen = signature.getContext('2d');
+            if (!pen) return;
+            const { spins, cols, rows } = snapshot;
+            const { width, height } = signature.getBoundingClientRect();
+            const count = Math.max(1, Math.floor(width / 8));
+            signature.width = Math.round(width * dpr);
+            signature.height = Math.round(height * dpr);
+            pen.scale(dpr, dpr);
+            pen.fillStyle = ink;
+            // Pool each rectangular patch into one dot in the three-row strip.
+            for (let r = 0; r < 3; r++) {
+                for (let col = 0; col < count; col++) {
+                    let up = 0;
+                    let total = 0;
+                    const left = Math.floor(col * cols / count);
+                    const right = Math.max(left + 1, Math.floor((col + 1) * cols / count));
+                    for (let j = Math.floor(r * rows / 3); j < Math.floor((r + 1) * rows / 3); j++) {
+                        for (let k = left; k < right; k++) {
+                            if (spins[j * cols + k] > 0) up++;
+                            total++;
+                        }
+                    }
+                    pen.globalAlpha = .12 + .86 * up / total;
+                    pen.beginPath();
+                    pen.arc((col + .5) * width / count, (r + .5) * height / 3, 1.15, 0, Math.PI * 2);
+                    pen.fill();
+                }
+            }
+        };
+        const captureSignature = () => {
+            if (!signature) return;
+            snapshot = { spins: x.slice(), cols, rows };
+            paintSignature();
+        };
 
         const readColors = () => {
             const root = getComputedStyle(document.documentElement);
+            accent = root.getPropertyValue('--accent').trim();
             ink = root.getPropertyValue('--spin').trim();
-            gain = Number(root.getPropertyValue('--spin-gain')) || 1;
+            gain = (Number(root.getPropertyValue('--spin-gain')) || 1) * (nucleate ? 1.12 : 1);
         };
 
         // Full device resolution (iPhones are 3x), more while pinch-zoomed (in
@@ -137,14 +180,14 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
         };
 
         // c lingers near the critical point, with brief, gentle visits to either side
-        // Ithaca's clock sets the baseline: coldest (most ordered) near 3 a.m.,
+        // The local clock sets the baseline: coldest (most ordered) near 3 a.m.,
         // warmest near 3 p.m. Refreshed once a minute.
-        const ithacaHour = () => {
+        const localHour = () => {
             const parts = new Intl.DateTimeFormat('en-US', {
                 hour: 'numeric',
                 minute: 'numeric',
                 hourCycle: 'h23',
-                timeZone: 'America/New_York',
+                timeZone: cityAt(Date.now()).zone,
             }).formatToParts(new Date());
             const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
             return get('hour') + get('minute') / 60;
@@ -154,7 +197,7 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
         const dailyOffset = (t: number) => {
             if (t - dailyCheckedAt > 60) {
                 dailyCheckedAt = t;
-                daily = 0.05 * Math.cos(((ithacaHour() - 3) / 24) * Math.PI * 2);
+                daily = 0.05 * Math.cos(((localHour() - 3) / 24) * Math.PI * 2);
             }
             return daily;
         };
@@ -292,6 +335,9 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
 
                     const v = shown[i];
                     ctx.globalAlpha = Math.min(1, (0.07 + v * 0.72) * gain) * appear;
+                    if (pointer.strength > 0.01 || drawing) {
+                        ctx.fillStyle = Math.hypot(px - pointer.x, py - pointer.y) < 36 ? accent : ink;
+                    }
                     ctx.beginPath();
                     ctx.arc(px, py, RADIUS + v * 0.3, 0, Math.PI * 2);
                     ctx.fill();
@@ -392,25 +438,34 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
         };
         const onLeave = () => Object.assign(pointer, { x: -1e4, y: -1e4 });
         const onDown = (e: PointerEvent) => {
+            if (e.pointerType === 'touch') {
+                canvas.parentElement?.querySelector('a')?.focus({ preventScroll: true });
+            }
             const p = local(e);
             cool(p);
-            if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+            if (e.isPrimary) {
+                Object.assign(pointer, p);
+                stroke(p);
                 drawing = true;
                 canvas.setPointerCapture(e.pointerId);
             }
         };
         const onUp = () => {
+            if (drawing) captureSignature();
             drawing = false;
         };
 
         readColors();
         layout();
+        const signatureResize = new ResizeObserver(paintSignature);
+        if (signature) signatureResize.observe(signature);
 
         // Repaint in the new ink as soon as the theme changes (the theme flip
         // reveals this frame), rather than on the next periodic read
         const onTheme = () => {
             readColors();
-            if (reduced) draw(0, 1);
+            paintSignature();
+            if (reduced || !visible) draw(0, 1);
         };
         const themeObserver = new MutationObserver(onTheme);
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -428,18 +483,20 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
         const onDensity = () => {
             watchDensity();
             sizeCanvas();
-            if (reduced) draw(0, 1);
+            paintSignature();
+            if (reduced || !visible) draw(0, 1);
         };
         watchDensity();
         // Pinching in leaves the ratio alone but magnifies the canvas
         const onZoom = () => {
             if (pixelRatio() === dpr) return;
             sizeCanvas();
-            if (reduced) draw(0, 1);
+            if (reduced || !visible) draw(0, 1);
         };
         window.visualViewport?.addEventListener('resize', onZoom);
 
         const stopThemeWatch = () => {
+            signatureResize.disconnect();
             themeObserver.disconnect();
             scheme.removeEventListener('change', onTheme);
             density?.removeEventListener('change', onDensity);
@@ -449,6 +506,7 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
         // Burn-in: run the chain before the first frame so it opens near equilibrium
         c = globalC(performance.now() / 1000);
         for (let i = 0; i < 80; i++) sweep(0);
+        if (!reduced) captureSignature();
         if (nucleate && intro && !reduced) {
             nucleating = true;
             equilibrium = x.slice();
@@ -462,9 +520,20 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
             // Run the chain for a while just above c* and show a still frame
             c = C_CRITICAL + 0.03;
             for (let i = 0; i < 300; i++) sweep(0);
+            captureSignature();
             draw(0, 1);
             updateReadout();
-            return stopThemeWatch;
+            const resize = new ResizeObserver(() => {
+                if (width === canvas.clientWidth && height === canvas.clientHeight) return;
+                layout();
+                for (let i = 0; i < 80; i++) sweep(0);
+                draw(0, 1);
+            });
+            resize.observe(canvas);
+            return () => {
+                resize.disconnect();
+                stopThemeWatch();
+            };
         }
 
         const io = new IntersectionObserver(([entry]) => {
@@ -481,6 +550,7 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
             lastWidth = canvas.clientWidth;
             layout();
             nucleating = false; // a resize mid-opening just skips to the live state
+            draw(0, 1);
         });
         ro.observe(canvas);
         canvas.addEventListener('pointermove', onMove);
@@ -502,26 +572,57 @@ export default function IsingField({ linked = true, fixedC, range, intro = true,
             // A hand-set c belongs to this page; the next visit starts drifting again
             if (control) setManualC(null);
         };
-    }, [fixedC, rangeLo, rangeHi, intro, nucleate, control]);
+    }, [signatureId, fixedC, rangeLo, rangeHi, intro, nucleate, control]);
 
     return (
         <figure className={styles.figure}>
             <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
             {control && <CSlider id="ising-c" />}
+            {caption === true ? (
+            <>
             <figcaption className={styles.label}>
-                {linked ? (
-                    <Link href="/writing/ising-model" className={styles.figLink}>
-                        Fig. 1
-                    </Link>
-                ) : (
-                    <span>Fig. 1</span>
-                )}
+                <span>Fig. 1</span>
                 <span className={styles.subtitle}>Ising model</span>
             </figcaption>
             <div className={styles.stats} aria-hidden>
                 <span ref={cRef}>c {C_CRITICAL.toFixed(3)}</span>
                 <span ref={acceptRef}>accept  0%</span>
             </div>
+            </>
+            ) : caption && (
+            <figcaption className={`${styles.label} ${styles.inColumn}`}>
+                <span>Fig. 1</span>
+                <FigureAside>{caption}</FigureAside>
+            </figcaption>
+            )}
         </figure>
+    );
+}
+
+/**
+ * "Ising model" in the caption row, which gives way to a short aside while it is
+ * pointed at, focused, or tapped: the header clock's reveal, so the page has one.
+ * The aside stays in the caption for screen readers either way.
+ */
+function FigureAside({ children }: { children: React.ReactNode }) {
+    const id = useId();
+    const [open, setOpen] = useState(false);
+    const [hover, setHover] = useState(false);
+    const active = open || hover;
+    const close = () => { setOpen(false); setHover(false); };
+    return (
+        <span className={styles.swap} data-active={active || undefined}
+            onPointerEnter={e => e.pointerType === 'mouse' && setHover(true)}
+            onPointerLeave={() => setHover(false)}>
+            <button type="button" className={styles.title}
+                aria-expanded={active} aria-controls={id}
+                onFocus={e => e.currentTarget.matches(':focus-visible') && setHover(true)}
+                onClick={() => open ? close() : setOpen(true)}
+                onBlur={close}
+                onKeyDown={e => e.key === 'Escape' && close()}>
+                Ising model
+            </button>
+            <span id={id} className={styles.aside}>{children}</span>
+        </span>
     );
 }

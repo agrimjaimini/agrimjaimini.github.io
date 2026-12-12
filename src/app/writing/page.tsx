@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: '/writing' },
   openGraph: {
-    title: 'Writing — Agrim Jaimini',
+    title: 'Writing · Agrim Jaimini',
     description,
     url: '/writing',
     siteName: 'Agrim Jaimini',

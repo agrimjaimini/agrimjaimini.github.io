@@ -6,10 +6,11 @@
   --text-secondary: #666;
   --text-dim: var(--text-secondary);
   --border: #e9e9e9;
-  --border-light: #f1f1f1;
-  --border-hover: #d4d4d4;
+  --border-light: var(--border);
+  --border-hover: var(--border);
   --hover: rgba(0, 0, 0, 0.025);
   --accent: var(--text-primary);
+  --project-ink: light-dark(#000, #fff);
   /* The lattice's up spins: Fig. 1, the post marks, the footer row */
   --spin: var(--text-primary);
   /* Light dots on dark read heavier than dark dots on light, so in light
@@ -18,16 +19,16 @@
 
   --font-sans: var(--font-switzer), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-mono: var(--font-geist-mono), monospace;
 
   --tracking-tight: -0.015em;
   --tracking-wide: 0.04em;
-  /* Small sans text (13px) opens up a touch; mono is never tracked */
+  /* Small text (13px) opens up a touch */
   --tracking-small: 0.01em;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Type scale: text, small, mono */
-  --text-size: 15px;
+
+  --text-size: 16px;
   --small-size: 13px;
   --mono-size: 12px;
 
@@ -41,13 +42,13 @@
 /* Dark palette: follows the system unless a theme is chosen explicitly */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --background: #0d0d0d;
-    --text-primary: #e3e3e3;
-    --text-secondary: #8f8f8f;
+    --background: #141414;
+    --text-primary: #e8e8e8;
+    --text-secondary: #999;
     --text-dim: var(--text-secondary);
     --border: #262626;
-    --border-light: #1c1c1c;
-    --border-hover: #333;
+    --border-light: var(--border);
+    --border-hover: var(--border);
     --hover: rgba(255, 255, 255, 0.03);
     --spin-gain: 1;
     color-scheme: dark;
@@ -55,34 +56,16 @@
 }
 
 :root[data-theme='dark'] {
-  --background: #0d0d0d;
-  --text-primary: #e3e3e3;
-  --text-secondary: #8f8f8f;
+  --background: #141414;
+  --text-primary: #e8e8e8;
+  --text-secondary: #999;
   --text-dim: var(--text-secondary);
   --border: #262626;
-  --border-light: #1c1c1c;
-  --border-hover: #333;
+  --border-light: var(--border);
+  --border-hover: var(--border);
   --hover: rgba(255, 255, 255, 0.03);
   --spin-gain: 1;
   color-scheme: dark;
-}
-
-/* Smooth palette swap when toggling themes */
-html.theme-transition,
-html.theme-transition * {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
-}
-
-/* Theme change: the new page fades in over the old one as a single picture
-   (normal blending, so nothing glows), quicker than the per-element fade */
-@keyframes theme-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-html.theme-fade::view-transition-new(root) {
-  animation: theme-fade 0.25s ease both;
 }
 
 *,
@@ -101,8 +84,8 @@ body {
   background: var(--background);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: var(--text-size);
+  line-height: 1.55;
   letter-spacing: -0.004em;
   font-kerning: normal;
   hanging-punctuation: first;
@@ -112,7 +95,7 @@ body {
 
 /* A light tint of ink behind selected text, rather than a full inversion */
 ::selection {
-  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 a {
@@ -136,7 +119,7 @@ h4,
 h5,
 h6 {
   font-size: inherit;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: var(--tracking-tight);
   text-wrap: balance;
 }
@@ -159,20 +142,21 @@ li {
 
 /* Inline link: a faint rule, with an ink underline that draws in on hover */
 .link {
+  transition: color 150ms, background-size 180ms var(--ease-out-expo);
   color: var(--text-primary);
   text-decoration: none;
   background-image:
     linear-gradient(var(--accent), var(--accent)),
     linear-gradient(var(--border-hover), var(--border-hover));
   background-size: 0% 1px, 100% 1px;
-  background-position: 0 100%, 0 100%;
+  background-position: var(--origin, 0%) 100%, 0 100%;
   background-repeat: no-repeat;
   padding-bottom: 1px;
   white-space: nowrap;
-  transition: background-size 0.3s var(--ease-out-expo);
 }
 
-.link:hover {
+.link:is(:hover,:focus-visible) {
+  color: var(--accent);
   background-size: 100% 1px, 100% 1px;
 }
 
@@ -189,12 +173,6 @@ li {
   padding: var(--pad);
 }
 
-/* A hairline band, used sparingly */
-.ruled {
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
 .print-only {
   display: none;
 }
@@ -202,46 +180,13 @@ li {
 .mono {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
-  letter-spacing: 0;
+  letter-spacing: var(--tracking-small);
 }
 
 @media (max-width: 600px) {
   :root {
     --pad: 22px;
   }
-}
-
-/* Staggered entrance */
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
-/* Short and tight, so the page is readable almost at once */
-.enter {
-  animation: enter 0.3s var(--ease-out-expo) both;
-  animation-delay: calc(var(--i, 0) * 25ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .enter {
-    animation: none;
-  }
-}
-
-/* The footer rule is one row of the lattice, faded at both ends like Fig. 1 */
-.lattice-rule {
-  position: absolute;
-  top: 0;
-  left: var(--pad);
-  width: calc(100% - 2 * var(--pad));
-  height: 10px;
-  color: var(--spin);
-  opacity: 0.6;
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
 }
 
 /* Writing pages */
@@ -268,7 +213,6 @@ article {
 
 .writing-footer button {
   font: inherit;
-  transition: color 0.2s;
 }
 
 .writing-footer button:hover {
@@ -290,50 +234,31 @@ article {
   }
 }
 
-/* Page-to-page morphs (Fig. 1 and post titles) */
-::view-transition-group(*) {
-  animation-duration: 0.4s;
+::view-transition-group(fig-1) {
+  animation-duration: 250ms;
   animation-timing-function: var(--ease-out-expo);
 }
 
-/* No whole-page crossfade: its additive blend makes overlapping text glow.
-   Only named elements morph; the rest of the page uses its own entrance. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+:root[data-switching]::view-transition-old(root),
+:root[data-switching]::view-transition-new(root) {
+  animation-duration: 165ms;
+  animation-timing-function: ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) {
     animation: none !important;
+    transition: none !important;
   }
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-/* Below-the-fold sections settle in as they scroll into view, not all at load */
-@supports (animation-timeline: view()) {
-  section.enter {
-    animation: enter linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 30%;
-    animation-delay: 0s;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  section.enter {
-    animation: none;
-  }
+em,
+i,
+strong,
+b {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-primary);
 }
 
 /* ---------- Print: the homepage becomes a two-page résumé ---------- */

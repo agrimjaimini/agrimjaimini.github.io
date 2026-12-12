@@ -1,9 +1,10 @@
+import { notFound } from 'next/navigation';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import { formatDate } from '@/lib/format';
 import { isingState } from '@/lib/ising';
-import { getAllPostSlugs, getPostBySlug } from '@/lib/writing';
+import { writingParams, getPostBySlug } from '@/lib/writing';
 
 // A post's link preview: its title and excerpt, set like the site's own card
 // (public/og.png), with the post's lattice mark, drawn large, in the corner
@@ -13,7 +14,7 @@ export const alt = 'A post by Agrim Jaimini';
 export const dynamic = 'force-static';
 
 export function generateStaticParams() {
-    return getAllPostSlugs().map((slug) => ({ slug }));
+    return writingParams();
 }
 
 // Switzer as TTF: the image renderer can't read the site's WOFF2 files
@@ -28,6 +29,7 @@ const DOWN = 4.6;
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
     const post = getPostBySlug(slug);
+    if (!post) notFound();
     const [regular, medium] = await Promise.all([font('Regular'), font('Medium')]);
     const mark = isingState(slug, 6, 3);
 

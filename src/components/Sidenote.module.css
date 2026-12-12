@@ -3,17 +3,16 @@
   counter-increment: sidenote;
 }
 
-/* The citing number: small mono figures set at the line's top with no
+/* The citing number: small figures set at the line's top with no
    leading of their own, so the paragraph's rhythm doesn't break */
 .number {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--small-size);
   line-height: 0;
   vertical-align: super;
   margin-left: 1px;
   color: var(--text-dim);
   cursor: pointer;
-  transition: color 0.2s;
 }
 
 .number::after {
@@ -43,13 +42,12 @@
   line-height: 1.55;
   color: var(--text-secondary);
   text-wrap: pretty;
-  transition: color 0.2s;
 }
 
 .note::before {
   content: counter(sidenote) '\2002';
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--small-size);
   color: var(--text-dim);
 }
 

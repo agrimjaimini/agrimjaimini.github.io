@@ -32,7 +32,7 @@ export default function CopyEmail({ email }: { email: string }) {
         >
             <span className={styles.address}>{email}</span>
             <span className={styles.copied} aria-hidden>
-                Copied
+                Copied ✓
             </span>
             <span className={styles.status} role="status">
                 {copied ? 'Email address copied' : ''}

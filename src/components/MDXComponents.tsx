@@ -10,7 +10,7 @@ export const MDXComponents = {
   IsingField: () => (
     <Morph name="fig-1">
       <div className={styles.figure}>
-        <IsingField linked={false} intro={false} control />
+        <IsingField intro={false} control />
       </div>
     </Morph>
   ),

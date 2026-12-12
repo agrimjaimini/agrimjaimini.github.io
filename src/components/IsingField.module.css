@@ -44,7 +44,6 @@
   text-decoration: underline;
   text-decoration-color: var(--border-hover);
   text-underline-offset: 3px;
-  transition: text-decoration-color 0.2s;
 }
 
 .figLink:hover {
@@ -107,7 +106,6 @@
   inset: 0;
   border-radius: 50%;
   background: inherit;
-  transition: transform 0.2s var(--ease-out-expo);
 }
 
 .sliderWrap:active .thumb::after {
@@ -158,26 +156,8 @@
   text-decoration-color: var(--border-hover);
   text-underline-offset: 3px;
 }
-
-/* As the figure scrolls away it gently fades and settles */
-@supports (animation-timeline: view()) {
-  .canvas {
-    animation: settle linear both;
-    animation-timeline: view();
-    animation-range: exit 0% exit 100%;
-  }
-
-  @keyframes settle {
-    to {
-      opacity: 0.2;
-      transform: scale(0.985);
-    }
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .canvas {
-    animation: none;
   }
 }
 
@@ -186,4 +166,77 @@
   .canvas {
     cursor: crosshair;
   }
+}
+
+/* In the text column the caption lines up with the prose, and the section gap
+   below does the spacing. Where the section headings move into the left margin,
+   the caption joins them, level with the top of the field, and the aside wraps
+   in that column. */
+.inColumn {
+  padding: 10px 0 0;
+}
+
+@media screen and (min-width: 980px) {
+  .inColumn {
+    position: absolute;
+    top: 0;
+    right: calc(100% + 42px);
+    width: 92px;
+    padding: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Set like the section headings it sits with; "Fig. 1" stays mono above it */
+  .inColumn .title {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .005em;
+  }
+
+  .inColumn .aside {
+    white-space: normal;
+    line-height: 1.4;
+  }
+}
+
+/* The homepage caption: "Ising model" gives way to an aside, as the header
+   clock's city gives way to the time. Both share one grid cell, so the row
+   never changes height and nothing below moves. */
+.swap {
+  display: grid;
+  justify-items: start;
+  align-items: baseline;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  transition: opacity 150ms ease, transform 180ms var(--ease-out-expo);
+}
+
+.title {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--border-hover);
+  text-underline-offset: 3px;
+  transition: opacity 150ms ease, transform 180ms var(--ease-out-expo), color 160ms ease;
+}
+
+.aside {
+  font-family: var(--font-sans);
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+}
+
+.swap[data-active] .title { opacity: 0; transform: translateY(-3px); }
+.swap[data-active] .aside { opacity: 1; transform: none; pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .swap > * { transform: none !important; }
 }
