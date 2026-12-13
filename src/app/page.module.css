@@ -5,12 +5,12 @@
 }
 
 .header {
-  padding-top: clamp(48px, 9vh, 108px);
+  padding-top: clamp(44px, 7vh, 84px);
   padding-bottom: 0;
 }
 
 .name {
-  font-size: 22px;
+  font-size: clamp(26px, 3vw, 30px);
   font-weight: 500;
   letter-spacing: -.035em;
 }
@@ -31,7 +31,16 @@
 
 .links { display: none; }
 
+@media screen {
+  .lead { font-size: 18px; letter-spacing: -.023em; text-wrap: balance; }
+  .intro { padding-top: 14px; }
+  .intro :global(.link), .social :global(.link) {
+    --border-hover: color-mix(in srgb, currentColor 24%, transparent);
+  }
+}
+
 .visual {
+  scroll-margin-top: 20vh;
   padding-block: 0 24px;
 }
 
@@ -48,13 +57,21 @@
 }
 
 @media screen and (min-width: 980px) {
+  /* Balance the labels that sit outside the text column. */
+  .home {
+    position: relative;
+    left: 24px;
+    --label-width: 76px;
+    --label-gap: 32px;
+  }
+
   .heading {
     position: absolute;
-    right: calc(100% - var(--pad) + 42px);
+    right: calc(100% - var(--pad) + var(--label-gap));
     top: 29px;
     flex-direction: column;
     gap: 4px;
-    width: 92px;
+    width: var(--label-width);
   }
   .listSection .heading { top: 38px; }
 }
@@ -68,7 +85,7 @@
   font-size: 15px;
 }
 
-.visual canvas { height: 130px; }
+.visual canvas { height: 144px; }
 
 .signature {
   flex: 1;
@@ -98,7 +115,7 @@
   .footerLinks { gap: 14px; }
   .social { gap: 4px 14px; font-size: 14px; }
   .social > :first-child { flex-basis: 100%; background: none; }
-  .visual canvas { height: 110px; }
+  .visual canvas { height: 116px; }
 }
 
 @media (pointer: coarse) {

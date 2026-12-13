@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { fieldIcon, makeModel, models, type DotModel } from '@/lib/dotModels';
 import { cityAt } from '@/lib/location';
 import { C_CRITICAL } from '@/lib/ising';
 import { getManualC, hasReadingListeners, publishReading, setLiveC, setManualC } from '@/lib/isingFeed';
@@ -53,6 +54,15 @@ interface IsingFieldProps {
 }
 
 export default function IsingField({ signatureId, fixedC, range, intro = true, control = false, nucleate = false, caption = true }: IsingFieldProps) {
+    const [mode, setMode] = useState(0);
+    useEffect(() => {
+        if (!signatureId) return;
+        const reset = (event: MouseEvent) => {
+            if (event.target instanceof Element && event.target.closest('a[href="#ising-model"]')) setMode(0);
+        };
+        document.addEventListener('click', reset);
+        return () => document.removeEventListener('click', reset);
+    }, [signatureId]);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const cRef = useRef<HTMLSpanElement>(null);
     const acceptRef = useRef<HTMLSpanElement>(null);
@@ -83,6 +93,8 @@ export default function IsingField({ signatureId, fixedC, range, intro = true, c
         let accepted = 0;
         let acceptance = 0;
         let last = 0;
+        const icon = signatureId && !reduced ? fieldIcon() : null;
+        let model: DotModel | null = null;
         let frame = 0;
         let visible = true;
         let raf = 0;
@@ -173,6 +185,8 @@ export default function IsingField({ signatureId, fixedC, range, intro = true, c
             offsetY = (height - (rows - 1) * GAP) / 2;
             x = new Int8Array(cols * rows);
             shown = new Float32Array(cols * rows);
+            model = makeModel(mode, x, cols, rows);
+            if (model) return;
             for (let i = 0; i < x.length; i++) {
                 x[i] = Math.random() < 0.5 ? 1 : -1;
                 shown[i] = x[i] > 0 ? 1 : 0;
@@ -379,6 +393,16 @@ export default function IsingField({ signatureId, fixedC, range, intro = true, c
             }
             const dt = Math.min(0.05, last ? t - last : 0);
             last = t;
+            icon?.update(now, x, cols, rows);
+            if (model) {
+                sweepDebt += dt * model.rate;
+                while (sweepDebt >= 1) { model.step(); sweepDebt--; }
+                if (visible) {
+                    draw(t, 1 - Math.exp(-dt * 14));
+                    raf = requestAnimationFrame(loop);
+                }
+                return;
+            }
             frame++;
             if (frame % 45 === 0) readColors();
             if (frame % 12 === 0) updateReadout();
@@ -424,7 +448,8 @@ export default function IsingField({ signatureId, fixedC, range, intro = true, c
             for (let row = 0; row < rows; row++) {
                 for (let col = 0; col < cols; col++) {
                     if (Math.hypot(offsetX + col * GAP - p.x, offsetY + row * GAP - p.y) <= GAP * 1.2) {
-                        x[row * cols + col] = 1;
+                        if (model) model.paint(row * cols + col);
+                        else x[row * cols + col] = 1;
                     }
                 }
             }
@@ -496,6 +521,7 @@ export default function IsingField({ signatureId, fixedC, range, intro = true, c
         window.visualViewport?.addEventListener('resize', onZoom);
 
         const stopThemeWatch = () => {
+            icon?.remove();
             signatureResize.disconnect();
             themeObserver.disconnect();
             scheme.removeEventListener('change', onTheme);
@@ -505,9 +531,9 @@ export default function IsingField({ signatureId, fixedC, range, intro = true, c
 
         // Burn-in: run the chain before the first frame so it opens near equilibrium
         c = globalC(performance.now() / 1000);
-        for (let i = 0; i < 80; i++) sweep(0);
+        if (!mode) for (let i = 0; i < 80; i++) sweep(0);
         if (!reduced) captureSignature();
-        if (nucleate && intro && !reduced) {
+        if (!mode && nucleate && intro && !reduced) {
             nucleating = true;
             equilibrium = x.slice();
             revealed = new Uint8Array(x.length);
@@ -519,14 +545,14 @@ export default function IsingField({ signatureId, fixedC, range, intro = true, c
         if (reduced) {
             // Run the chain for a while just above c* and show a still frame
             c = C_CRITICAL + 0.03;
-            for (let i = 0; i < 300; i++) sweep(0);
+            if (!mode) for (let i = 0; i < 300; i++) sweep(0);
             captureSignature();
             draw(0, 1);
             updateReadout();
             const resize = new ResizeObserver(() => {
                 if (width === canvas.clientWidth && height === canvas.clientHeight) return;
                 layout();
-                for (let i = 0; i < 80; i++) sweep(0);
+                if (!mode) for (let i = 0; i < 80; i++) sweep(0);
                 draw(0, 1);
             });
             resize.observe(canvas);
@@ -572,7 +598,7 @@ export default function IsingField({ signatureId, fixedC, range, intro = true, c
             // A hand-set c belongs to this page; the next visit starts drifting again
             if (control) setManualC(null);
         };
-    }, [signatureId, fixedC, rangeLo, rangeHi, intro, nucleate, control]);
+    }, [mode, signatureId, fixedC, rangeLo, rangeHi, intro, nucleate, control]);
 
     return (
         <figure className={styles.figure}>
@@ -592,37 +618,14 @@ export default function IsingField({ signatureId, fixedC, range, intro = true, c
             ) : caption && (
             <figcaption className={`${styles.label} ${styles.inColumn}`}>
                 <span>Fig. 1</span>
-                <FigureAside>{caption}</FigureAside>
+                <button type="button" className={styles.title}
+                    aria-label={`${models[mode]}. Switch to ${models[(mode + 1) % models.length]}`}
+                    title={mode === 0 ? String(caption) : models[mode]}
+                    onClick={() => setMode(i => (i + 1) % models.length)}>
+                    {models[mode]}
+                </button>
             </figcaption>
             )}
         </figure>
-    );
-}
-
-/**
- * "Ising model" in the caption row, which gives way to a short aside while it is
- * pointed at, focused, or tapped: the header clock's reveal, so the page has one.
- * The aside stays in the caption for screen readers either way.
- */
-function FigureAside({ children }: { children: React.ReactNode }) {
-    const id = useId();
-    const [open, setOpen] = useState(false);
-    const [hover, setHover] = useState(false);
-    const active = open || hover;
-    const close = () => { setOpen(false); setHover(false); };
-    return (
-        <span className={styles.swap} data-active={active || undefined}
-            onPointerEnter={e => e.pointerType === 'mouse' && setHover(true)}
-            onPointerLeave={() => setHover(false)}>
-            <button type="button" className={styles.title}
-                aria-expanded={active} aria-controls={id}
-                onFocus={e => e.currentTarget.matches(':focus-visible') && setHover(true)}
-                onClick={() => open ? close() : setOpen(true)}
-                onBlur={close}
-                onKeyDown={e => e.key === 'Escape' && close()}>
-                Ising model
-            </button>
-            <span id={id} className={styles.aside}>{children}</span>
-        </span>
     );
 }

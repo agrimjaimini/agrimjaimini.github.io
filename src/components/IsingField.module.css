@@ -180,8 +180,8 @@
   .inColumn {
     position: absolute;
     top: 0;
-    right: calc(100% + 42px);
-    width: 92px;
+    right: calc(100% + var(--label-gap, 42px));
+    width: var(--label-width, 92px);
     padding: 0;
     flex-direction: column;
     gap: 4px;
@@ -194,49 +194,18 @@
     font-weight: 500;
     letter-spacing: .005em;
   }
-
-  .inColumn .aside {
-    white-space: normal;
-    line-height: 1.4;
-  }
-}
-
-/* The homepage caption: "Ising model" gives way to an aside, as the header
-   clock's city gives way to the time. Both share one grid cell, so the row
-   never changes height and nothing below moves. */
-.swap {
-  display: grid;
-  justify-items: start;
-  align-items: baseline;
-}
-
-.swap > * {
-  grid-area: 1 / 1;
-  transition: opacity 150ms ease, transform 180ms var(--ease-out-expo);
 }
 
 .title {
   font: inherit;
   color: inherit;
   text-decoration: underline dotted;
-  text-decoration-color: var(--border-hover);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 3px;
-  transition: opacity 150ms ease, transform 180ms var(--ease-out-expo), color 160ms ease;
+  transition: color 160ms ease;
+  overflow-wrap: anywhere;
 }
-
-.aside {
-  font-family: var(--font-sans);
-  font-size: var(--small-size);
-  color: var(--text-secondary);
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(3px);
-  pointer-events: none;
-}
-
-.swap[data-active] .title { opacity: 0; transform: translateY(-3px); }
-.swap[data-active] .aside { opacity: 1; transform: none; pointer-events: auto; }
-
-@media (prefers-reduced-motion: reduce) {
-  .swap > * { transform: none !important; }
+.title:is(:hover, :focus-visible) { color: var(--text-primary); }
+@media (pointer: coarse) {
+  .title { padding-block: 10px; margin-block: -10px; }
 }

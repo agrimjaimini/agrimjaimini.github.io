@@ -7,7 +7,6 @@ import IsingField from "@/components/IsingField";
 import ThemeToggle from "@/components/ThemeToggle";
 import Disclosure from "@/components/Disclosure";
 import Mentions from "@/components/Mentions";
-import PrintLink from "@/components/PrintLink";
 import PrintStamp from "@/components/PrintStamp";
 import LocalTime from "@/components/LocalTime";
 import CopyEmail from "@/components/CopyEmail";
@@ -79,7 +78,7 @@ export default function Home() {
   const degree = school.degree.replace(/^(B)(A|S), /, "$1.$2. ");
 
   return (
-    <main className="frame">
+    <main className={`frame ${styles.home}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
@@ -93,12 +92,7 @@ export default function Home() {
 
       <div id="intro" className={`cell ${styles.intro} enter`} style={delay(1)}>
         <p className={styles.lead}>I build machine learning systems and the infrastructure behind them.</p>
-        <p>
-          I study computer science and mathematics at Cornell. Previously at{" "}
-          <a className="link" href="#experience-coinbase">Coinbase</a>. Joining{" "}
-          <a className="link" href="#experience-stripe">Stripe</a> and{" "}
-          <a className="link" href="#experience-ramp">Ramp</a> in 2027.
-        </p>
+        <p>Lately, I’ve been interested in reinforcement learning, efficient inference, and AI agents.</p>
         <nav className={styles.links} aria-label="Elsewhere">
           {links.map((l) => (
             <a
@@ -115,7 +109,7 @@ export default function Home() {
       </div>
 
       {/* The figure sits in the text column, after the introduction */}
-      <div className={`cell screen-only ${styles.visual} enter`} style={delay(2)}>
+      <div id="ising-model" className={`cell screen-only ${styles.visual} enter`} style={delay(2)}>
         <IsingField
           signatureId="field-signature"
           nucleate
@@ -148,6 +142,7 @@ export default function Home() {
         <div className="screen-only">
           <Mentions
             lines={educationLines}
+            slots={{ model: <a className="link" href="#ising-model">Ising model</a> }}
             items={[
               {
                 key: school.school,
@@ -155,8 +150,7 @@ export default function Home() {
                 sub: degree,
                 meta: school.duration.replace("Expected ", ""),
                 points: [],
-                groups: school.coursework?.map((g) => ({ label: g.area, points: g.courses })),
-                columns: true,
+                story: "I’ve learned a lot at Cornell, from number theory to philosophy. My favorite class so far is CS 4850. One of the lectures inspired the {{model}} simulation at the top of this page.",
                 note: school.gpa && `${school.gpa} GPA`,
               },
             ]}
@@ -228,7 +222,6 @@ export default function Home() {
           <a href={hrefOf("LinkedIn")} className="link" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           <a href="https://t.me/agrimjaimini" className="link" target="_blank" rel="noopener noreferrer">Telegram</a>
           <a href="https://cal.com/agrim-jaimini" className="link" target="_blank" rel="noopener noreferrer">Book a call</a>
-          <PrintLink className="link" />
         </nav>
       </Section>
 

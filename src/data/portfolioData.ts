@@ -133,7 +133,7 @@ export const projects: Project[] = [
         title: "Trace-Accel",
         story: "A trace-driven Rust simulator that estimates {prefill|prefill} and {decode|decode} latency from {compute|compute} and {bandwidth|bandwidth} costs, and says which one {bounds the workload|ridge}. At a batch of {{batch}}, {{chip}} decodes at {{rate}} TFLOP/s.",
         summary: "Simulator for transformer inference",
-        teaser: "Where inference gets slow",
+        teaser: "Simulating GPU inference in Rust",
         description: "Trace-driven Rust simulator modeling transformer inference (prefill/decode) on configurable hardware, estimating latency from compute and bandwidth costs to classify workloads as compute- or memory-bound.",
         highlights: [
             "Built a trace-driven Rust simulator modeling transformer inference ({prefill|prefill}/{decode|decode}) on configurable hardware, estimating latency from {compute|compute} and {bandwidth|bandwidth} costs to classify workloads as {compute- or memory-bound|ridge}",
@@ -159,7 +159,7 @@ export const projects: Project[] = [
         title: "Lore",
         story: "A shared research memory that AI agents pay to read, per query, through x402 micropayments, with 80% going to whoever did the research. Each query ranks cached results by {similarity|similarity}, {freshness|freshness}, and {an LLM judge’s grade|quality}, then {serves the best one or researches again|threshold}.",
         summary: "Shared memory market for AI agents",
-        teaser: "A marketplace for AI research",
+        teaser: "A research marketplace for AI agents",
         description: "Shared research-memory layer where AI agents cache and resell deep-research results, paying per retrieval via x402 machine-to-machine micropayments.",
         highlights: [
             "Built a shared research-memory platform where AI agents cache and resell deep-research results: pgvector {semantic search|similarity} ranks memories by similarity, {freshness decay|freshness}, and {LLM-judge quality|quality} to {serve a hit or trigger re-research|threshold}",
@@ -172,7 +172,7 @@ export const projects: Project[] = [
         title: "EuclidRL",
         story: "The model is Qwen2.5-Math-1.5B, trained on the recipe from DeepSeek-Prover-V1.5. After supervised fine-tuning, GRPO samples {32 proofs|group} of each theorem and {Lean checks every one|reward}: 1 if it verifies, 0 if not. Each proof is pushed by {how it scored against its group|advantage}, so no critic model is needed. A group that all passes or all fails teaches nothing.",
         summary: "RL theorem prover in Lean 4",
-        teaser: "Teaching a model to prove theorems",
+        teaser: "Training a model to prove theorems in Lean",
         description: "Cornell Data Science pipeline that fine-tunes Qwen2.5-Math-1.5B on Lean 4 proofs, then trains it with GRPO on binary rewards from the Lean verifier, following DeepSeek-Prover-V1.5.",
         highlights: [
             "Worked in a Cornell Data Science team on an SFT + RL pipeline that teaches Qwen2.5-Math-1.5B to write Lean 4 proofs, following DeepSeek-Prover-V1.5",
@@ -186,7 +186,7 @@ export const projects: Project[] = [
         title: "DPO Alignment Stack",
         story: "SFT and DPO trainers in PyTorch that preference-tune Mistral 7B on Anthropic’s HH data, with bfloat16 and gradient checkpointing for memory-efficient runs on an A100. The {DPO loss|loss} pushes hardest on the pairs the model gets wrong, and the evals track preference accuracy, {reward margin|margin}, and perplexity.",
         summary: "Preference-tuning Mistral 7B (DPO)",
-        teaser: "Teaching Mistral which answers people prefer",
+        teaser: "Tuning Mistral with human feedback",
         description: "Built Direct Preference Optimization training stack on Anthropic HH preferences with SFT pretraining and DPO fine-tuning loops using custom PyTorch trainers. Added mixed-precision/bfloat16, gradient checkpointing, and tokenizer/model consistency guards for stable, memory-efficient Mistral 7B runs. Delivered Colab-ready configs with CLI overrides plus evaluation for preference accuracy, reward margin, perplexity, and qualitative generations in a YAML-driven A100 workflow.",
         highlights: [
             "Engineered preprocessing for prompt/chosen/rejected triples with preference dataloaders and {DPO loss computation|loss}",
@@ -299,7 +299,7 @@ export const experienceLines = [
 ];
 
 export const educationLines = [
-    "Class of 2028 at [Cornell University|Cornell], taking coursework from machine learning to philosophy.",
+    { year: "2028", text: "I’m double majoring in computer science and mathematics at [Cornell University|Cornell]." },
 ];
 
 export const projectLines = [

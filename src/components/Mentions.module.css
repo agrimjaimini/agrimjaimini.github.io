@@ -14,6 +14,7 @@
   transition: background-size 180ms var(--ease-out-expo), color 150ms;
   /* A citation from the intro lands a quarter of the way down the screen */
   scroll-margin-top: 25vh;
+  --border-hover: color-mix(in srgb, currentColor 24%, transparent);
   background-image:
     linear-gradient(var(--accent), var(--accent)),
     linear-gradient(var(--border-hover), var(--border-hover));
@@ -177,13 +178,43 @@
 
 .project {
   display: grid;
-  grid-template-columns: 28px 112px 1fr;
+  grid-template-columns: 28px 106px 1fr 14px;
+  position: relative;
+  isolation: isolate;
   align-items: center;
   gap: 16px;
   min-height: 44px;
   cursor: pointer;
   color: var(--text-primary);
 }
+
+.project::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  border-radius: 7px;
+  transition: background 160ms ease;
+}
+
+.project:is(:focus-visible, [aria-expanded=true])::before { background: var(--hover); }
+@media (hover: hover) {
+  .project:hover::before { background: var(--hover); }
+}
+
+/* The vertical stroke folds away when the row opens. */
+.project::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(currentColor 0 0) center / 12px 1px no-repeat,
+    linear-gradient(currentColor 0 0) center / 1px 12px no-repeat;
+  color: var(--text-secondary);
+  transition: background-size 180ms ease, color 150ms ease;
+}
+.project[aria-expanded=true]::after { background-size: 12px 1px, 1px 0; }
+.project:is(:hover,:focus-visible)::after { color: var(--text-primary); }
 
 .projectName {
   justify-self: start;
@@ -217,12 +248,13 @@
 
 @media (max-width: 570px) {
   .project {
-    grid-template-columns: 28px 1fr;
+    grid-template-columns: 28px 1fr 14px;
     gap: 0 14px;
     padding-block: 6px;
   }
   .summary { grid-column: 2; font-size: 14px; }
   .mark { grid-row: 1 / 3; }
+  .project::after { grid-area: 1 / 3 / 3 / 4; }
 }
 
 .dated {
