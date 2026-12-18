@@ -85,18 +85,6 @@ export const experience: Experience[] = [
         ]
     },
     {
-        company: "Ripple",
-        story: "Through the XRPL Builder Residency I built BountyX end to end: payouts on the XRP Ledger for open-source contributions, across more than 100 bounties. FastAPI services on PostgreSQL create bounties, check claims, and settle them, and nothing pays out until the GitHub API confirms the pull request merged. It ran on EC2 in Docker, with CI/CD, tests, and logs that trace every payout.",
-        title: "Software Engineer Intern",
-        duration: "Jul 2025 – Aug 2025",
-        location: "New York City, NY",
-        points: [
-            "Delivered end-to-end solution for BountyX funding platform built on XRP Ledger through XRPL Builder Residency, enabling secure on-chain payouts for open source contributions and 100+ bounty transactions",
-            "Architected REST microservices with FastAPI, PostgreSQL, and xrpl-py for bounty creation, claim validation, and automated settlement; integrated GitHub API to verify merged PRs and prevent fraudulent claims",
-            "Deployed on AWS EC2 with Docker, implementing CI/CD pipelines, comprehensive unit tests, and structured logging to ensure payout traceability and audit compliance for enterprise-grade financial operations"
-        ]
-    },
-    {
         company: "Texas Instruments",
         story: "With a team of ML interns I trained a PointNet point-cloud classifier to 93% accuracy over more than ten model versions, with every config and artifact tracked in PostgreSQL. I built the event-driven Lambda pipeline that fed it over a million live data points, and served it as a containerized Flask API on EC2 with versioned releases and latency monitoring.",
         title: "Machine Learning Engineer Intern",
@@ -295,7 +283,7 @@ export const now: { updated: string; items: NowItem[] } = {
 export const experienceLines = [
     { year: "2027", text: "I’ll join [Stripe] in San Francisco and spend the summer at [Ramp] in NYC." },
     { year: "2026", text: "At [Coinbase], I built a GitHub API proxy for AI agents and internal tools." },
-    { year: "2025", text: "I built bounty payouts at [Ripple] and trained a 3D classifier at [Texas Instruments]." },
+    { year: "2025", text: "At [Texas Instruments], I trained a 3D point-cloud classifier." },
 ];
 
 export const educationLines = [
