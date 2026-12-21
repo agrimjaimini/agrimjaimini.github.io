@@ -9,6 +9,9 @@ export { styles as figureStyles };
 /** The figure part the reader is pointing at in the entry's text, if any. */
 export const FocusContext = createContext<string | null>(null);
 
+/** Whether the project's mark has finished unfolding into the figure; until then it holds still. */
+export const LandedContext = createContext(true);
+
 /**
  * Props for a group of figure parts named by one or more terms: while the
  * reader points at a different term in the text, the group steps back.
@@ -41,8 +44,9 @@ export function useSize<T extends Element>() {
     return [ref, size] as const;
 }
 
-/** Whether an element is on screen, so a figure's loop can pause when it isn't. */
+/** Whether a figure is on screen and in place, so its loop can pause when it isn't. */
 export function useVisible<T extends Element>(ref: React.RefObject<T | null>) {
+    const landed = useContext(LandedContext);
     const [visible, setVisible] = useState(false);
     useEffect(() => {
         const el = ref.current;
@@ -51,7 +55,7 @@ export function useVisible<T extends Element>(ref: React.RefObject<T | null>) {
         io.observe(el);
         return () => io.disconnect();
     }, [ref]);
-    return visible;
+    return visible && landed;
 }
 
 /** Ease in and out, for a figure's opening move. */

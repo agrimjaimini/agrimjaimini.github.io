@@ -1,3 +1,4 @@
+import ListPage from '@/components/home/ListPage';
 import ReadingList from '@/components/ReadingList';
 import { getReading } from '@/lib/reading';
 import type { Metadata } from 'next';
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 };
 
 export default function ReadingPage() {
-  return <ReadingList items={getReading()} />;
+  return <ListPage title="Reading" lead={description}><ReadingList items={getReading()} /></ListPage>;
 }

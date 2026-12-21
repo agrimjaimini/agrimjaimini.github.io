@@ -1,0 +1,11 @@
+/* Print only; globals.css sets the page, the palette and the order of the sections */
+.header { display: flex; align-items: center; justify-content: space-between; padding-top: 0; padding-bottom: 0; }
+/* On paper the name keeps Regular, like a letterhead */
+.name { font-size: 14pt; font-weight: 400; letter-spacing: -.035em; }
+/* Across from the name, like the date on a letterhead */
+.stamp { color: var(--text-dim); }
+.intro { display: grid; gap: .4rem; padding-block: 19px 6px; letter-spacing: -.012em; }
+.lead { color: var(--text-primary); line-height: 1.45; letter-spacing: -.015em; }
+.links { display: flex; flex-wrap: wrap; gap: 14px; }
+.section { padding: 6px 0; letter-spacing: -.01em; }
+.heading { margin-bottom: 2px; font-size: 13px; font-weight: 400; letter-spacing: .005em; border-bottom: 1px solid var(--border); break-after: avoid; }

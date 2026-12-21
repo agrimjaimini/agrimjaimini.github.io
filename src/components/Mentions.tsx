@@ -1,7 +1,8 @@
 "use client";
 import React, { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import ProjectMark from './ProjectMark';
-import { FocusContext } from './ProjectFigure';
+import { FocusContext, LandedContext } from './ProjectFigure';
+import { unfold } from '@/lib/unfold';
 import styles from './Mentions.module.css';
 
 export interface MentionItem {
@@ -84,14 +85,20 @@ function Panel({
     id,
     item,
     open,
+    visit,
     slots,
 }: {
     id: string;
     item: MentionItem | undefined;
     open: boolean;
+    /** Counts openings, so the mark unfolds again each time. */
+    visit: number;
     slots: Record<string, React.ReactNode>;
 }) {
     const innerRef = useRef<HTMLDivElement>(null);
+    const stageRef = useRef<SVGSVGElement>(null);
+    // The last opening whose mark finished unfolding into the figure
+    const [landedVisit, setLandedVisit] = useState(0);
     const [height, setHeight] = useState(0);
     const [focus, setFocus] = useState<string | null>(null);
 
@@ -105,16 +112,32 @@ function Panel({
         return () => ro.disconnect();
     }, [item?.key]);
 
+    // A project's mark travels down from its row and stretches into the figure
+    const name = item?.figure ? item.key : undefined;
+    useEffect(() => {
+        const inner = innerRef.current;
+        const stage = stageRef.current;
+        const mark = stage?.parentElement?.querySelector<SVGSVGElement>('[data-mark]');
+        if (!open || !name || !inner || !stage) return;
+        const land = () => setLandedVisit(visit);
+        if (!mark || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const frame = requestAnimationFrame(land);
+            return () => cancelAnimationFrame(frame);
+        }
+        return unfold(name, mark, inner, stage, land);
+    }, [open, name, visit]);
+    const landed = !open || !item?.figure || landedVisit === visit;
+
     const figures = [item?.meta, item?.note].filter(Boolean).join(' · ');
 
-    return (
-        // `inert` while closed, so its links can't be tabbed into while hidden
+    return (<>
+        {/* `inert` while closed, so its links can't be tabbed into while hidden */}
         <div id={id} className={styles.panel} data-open={open} style={{ height: open ? height : 0 }} inert={!open}>
             <div ref={innerRef} className={styles.inner}>
                 {item && (
                     // Keyed, so each entry plays its own entrance. One voice from top to
                     // bottom: a dateline, a few sentences, then the figure if there is one
-                    <div key={item.key} className={styles.entry}>
+                    <div key={item.key} className={styles.entry} data-landed={landed}>
                         <p className={styles.dateline}>
                             <span>
                                 {item.sub && <span className={styles.sub}>{item.sub}</span>}
@@ -151,12 +174,16 @@ function Panel({
                                 ))}
                             </ul>
                         ) : null}
-                        <FocusContext value={focus}>{item.figure}</FocusContext>
+                        <LandedContext value={landed}>
+                            <FocusContext value={focus}>{item.figure}</FocusContext>
+                        </LandedContext>
                     </div>
                 )}
             </div>
         </div>
-    );
+        {/* Where the mark's pieces are drawn on their way, outside the panel's clipping */}
+        {item?.figure && <svg ref={stageRef} className={styles.stage} aria-hidden />}
+    </>);
 }
 
 /**
@@ -178,6 +205,7 @@ export default function Mentions({
     const [open, setOpen] = useState<string | null>(null);
     // What each line last showed, so a closing panel keeps its content
     const [shown, setShown] = useState<Record<number, string>>({});
+    const [visit, setVisit] = useState(0);
 
     // Parse once per render: each line's pieces, and which line every marked name is on
     const where = new Map<string, { line: number }>();
@@ -207,6 +235,7 @@ export default function Mentions({
 
     const select = (key: string | null) => {
         setOpen(key);
+        if (key) setVisit((v) => v + 1);
         const at = key ? where.get(key) : undefined;
         if (key && at) setShown((prev) => ({ ...prev, [at.line]: key }));
     };
@@ -298,6 +327,7 @@ export default function Mentions({
                             id={`${panelId}-${line}`}
                             item={items.find((i) => i.key === key)}
                             open={openLine === line}
+                            visit={visit}
                             slots={slots}
                         />
                     </div>

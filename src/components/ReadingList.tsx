@@ -1,10 +1,8 @@
 import React from 'react';
-import Link from 'next/link';
 import type { Reading } from '@/lib/reading';
 import { formatDate } from '@/lib/format';
 import previews from '@/data/readingPreviews.json';
 import list from './List.module.css';
-import article from './ArticleLayout.module.css';
 import styles from './ReadingList.module.css';
 
 /** A saved preview: the opening of the piece, looked up ahead of time by
@@ -23,12 +21,7 @@ const when = (published: string) => (published.length > 4 ? formatDate(`${publis
 
 export default function ReadingList({ items }: { items: Reading[] }) {
   return (
-    <div>
-      <Link href="/" className={`${article.back} enter`}><span className={article.arrow}>←</span> Agrim Jaimini</Link>
-      <header className={`${article.header} enter`} style={{ '--i': 1 } as React.CSSProperties}>
-        <h1 className={article.title}>Reading</h1>
-      </header>
-      <div className="enter" style={{ '--i': 2 } as React.CSSProperties}>
+    <>
         {items.length === 0 ? (
           <p>Nothing here yet.</p>
         ) : (
@@ -67,7 +60,6 @@ export default function ReadingList({ items }: { items: Reading[] }) {
             })}
           </ul>
         )}
-      </div>
-    </div>
+    </>
   );
 }

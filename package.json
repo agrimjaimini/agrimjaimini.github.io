@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "export": "next build",
-    "previews": "node scripts/reading-previews.mjs"
+    "previews": "node scripts/reading-previews.mjs",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "geist": "^1.9.2",

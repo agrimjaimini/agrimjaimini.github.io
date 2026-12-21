@@ -22,7 +22,7 @@ export default function ProjectMark({ name }: { name: string }) {
     if (!mark) return <span />;
     const [path, dots] = mark;
     return (
-        <svg viewBox="0 0 32 24" width="28" height="21" className={styles.mark}
+        <svg viewBox="0 0 32 24" width="28" height="21" className={styles.mark} data-mark
             fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round" aria-hidden>
             <path d={path} opacity=".65" />
             {dots.map(([x, y]) => (

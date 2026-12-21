@@ -124,7 +124,7 @@ export default function ProofCheck() {
                             </text>
                         </g>
                         <g {...term('advantage')}>
-                            <line className={styles.guide} x1={0} x2={width} y1={Math.round(mean) + 0.5} y2={Math.round(mean) + 0.5} />
+                            <line className={styles.guide} data-unfold="mean" x1={0} x2={width} y1={Math.round(mean) + 0.5} y2={Math.round(mean) + 0.5} />
                         </g>
                         <g {...term('group', 'reward', 'advantage')}>
                             {PROOFS.map((proof, i) => {
@@ -140,6 +140,8 @@ export default function ProofCheck() {
                                             <circle
                                                 key={s}
                                                 className={`${styles.dot} ${styles.step}`}
+                                                // The mark's seven dots each fan out into a run of proofs
+                                                data-unfold={`proof-${Math.floor((i / GROUP) * 7)}`}
                                                 // Lean stops at the step it rejects, so the rest go with it
                                                 data-state={
                                                     !passes && scan > proof.failAt && s >= proof.failAt

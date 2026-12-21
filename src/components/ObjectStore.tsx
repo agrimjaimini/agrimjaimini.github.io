@@ -140,6 +140,7 @@ export default function ObjectStore() {
                                         <line
                                             className={styles.edge}
                                             data-done={isHead || undefined}
+                                            data-unfold={k === 0 ? 'commit-tree' : undefined}
                                             x1={cx(k)}
                                             y1={row.commit}
                                             x2={cx(k)}
@@ -147,11 +148,12 @@ export default function ObjectStore() {
                                         />
                                     </g>
                                     <g {...term('trees')}>
-                                        {c.blobs.map((b) => (
+                                        {c.blobs.map((b, i) => (
                                             <line
                                                 key={b}
                                                 className={styles.edge}
                                                 data-done={isHead || undefined}
+                                                data-unfold={k === 0 ? `tree-${i}` : undefined}
                                                 x1={cx(k)}
                                                 y1={treeY}
                                                 x2={bx(b)}
@@ -168,6 +170,7 @@ export default function ObjectStore() {
                                 <g {...term('blobs')}>
                                     <circle
                                         className={styles.dot}
+                                        data-unfold={`blob-${i}`}
                                         cx={bx(i)}
                                         cy={row.blob}
                                         r={2.5}
@@ -186,10 +189,10 @@ export default function ObjectStore() {
                             return (
                                 <g key={c.hash} className={styles.appear}>
                                     <g {...term('trees')}>
-                                        <circle className={styles.dot} cx={cx(k)} cy={treeY} r={2.5} style={{ opacity: isHead ? 1 : 0.35 }} />
+                                        <circle className={styles.dot} data-unfold={k === 0 ? 'tree' : undefined} cx={cx(k)} cy={treeY} r={2.5} style={{ opacity: isHead ? 1 : 0.35 }} />
                                     </g>
                                     <g {...term('commits')}>
-                                        <circle className={styles.dot} cx={cx(k)} cy={row.commit} r={3.5} style={{ opacity: isHead ? 1 : 0.35 }} />
+                                        <circle className={styles.dot} data-unfold={k === 0 ? 'commit' : undefined} cx={cx(k)} cy={row.commit} r={3.5} style={{ opacity: isHead ? 1 : 0.35 }} />
                                         <text
                                             className={styles.text}
                                             x={cx(k)}

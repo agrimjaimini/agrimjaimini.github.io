@@ -152,6 +152,7 @@ export default function TaskGraph() {
                                         <line
                                             className={styles.edge}
                                             data-done={done || undefined}
+                                            data-unfold={`${dep}-${task.id}`}
                                             x1={from.x}
                                             y1={from.y}
                                             x2={to.x}
@@ -197,6 +198,7 @@ export default function TaskGraph() {
                         <g {...term('spec')}>
                             <circle
                                 className={`${styles.dot} ${styles.node}`}
+                                data-unfold="spec"
                                 cx={spec.x}
                                 cy={spec.y}
                                 r={3.5}
@@ -218,6 +220,7 @@ export default function TaskGraph() {
                                     <g {...term('tasks')}>
                                         <circle
                                             className={`${styles.dot} ${styles.node}`}
+                                            data-unfold={task.id}
                                             cx={x}
                                             cy={y}
                                             r={3.5}

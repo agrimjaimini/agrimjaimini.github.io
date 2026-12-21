@@ -15,6 +15,7 @@ interface Memory {
 const SIGMA = 0.16; // similarity falls off over this distance, in plot heights
 const THRESHOLD = 0.5; // a score at or above this is served from the cache
 const DAYS_PER_SECOND = 1;
+const PER_TOPIC = 7; // memories a topic starts with
 const MAX_MEMORIES = 40; // the oldest is evicted past this
 
 /** A small seeded generator, so the cache looks the same on every visit. */
@@ -36,7 +37,7 @@ function seedCache(): Memory[] {
     ];
     const memories: Memory[] = [];
     topics.forEach((topic) => {
-        for (let k = 0; k < 7; k++) {
+        for (let k = 0; k < PER_TOPIC; k++) {
             const angle = rand() * Math.PI * 2;
             const r = Math.sqrt(rand()) * 0.13;
             memories.push({
@@ -191,7 +192,7 @@ export default function CacheScore() {
                     <>
                         <g {...term('similarity')}>
                             {/* How far a query can reach: past this, nothing can score a hit */}
-                            <circle className={styles.guide} cx={q.x} cy={q.y} r={reach} fill="none" />
+                            <circle className={styles.guide} data-unfold="reach" cx={q.x} cy={q.y} r={reach} fill="none" />
                             <line
                                 className={hit ? styles.curve : styles.guide}
                                 x1={q.x}
@@ -211,6 +212,7 @@ export default function CacheScore() {
                                 <circle
                                     key={m.id}
                                     className={`${styles.dot} ${styles.appear}`}
+                                    data-unfold={`topic-${Math.floor(m.id / PER_TOPIC)}`}
                                     cx={m.x * width}
                                     cy={m.y * height}
                                     r={focus === 'freshness' ? 2.6 : 1.4 + 2 * m.quality}

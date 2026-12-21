@@ -1,5 +1,6 @@
 import React from 'react';
-import WritingList from '@/components/WritingList';
+import PostList from '@/components/PostList';
+import ListPage from '@/components/home/ListPage';
 import { getAllPosts } from '@/lib/writing';
 import type { Metadata } from 'next';
 
@@ -22,5 +23,5 @@ export const metadata: Metadata = {
 export default function WritingPage() {
   const posts = getAllPosts();
 
-  return <WritingList posts={posts} />;
+  return <ListPage title="Writing" lead={description}><PostList posts={posts} /></ListPage>;
 }

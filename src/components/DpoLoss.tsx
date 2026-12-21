@@ -82,7 +82,7 @@ export default function DpoLoss() {
             >
                 {width > 0 && (
                     <>
-                        <line className={styles.floor} x1={0} x2={width} y1={bottom + 0.5} y2={bottom + 0.5} />
+                        <line className={styles.floor} data-unfold="floor" x1={0} x2={width} y1={bottom + 0.5} y2={bottom + 0.5} />
                         <g {...term('margin')}>
                             <line
                                 className={styles.guide}
@@ -102,7 +102,7 @@ export default function DpoLoss() {
                             </text>
                         </g>
                         <g {...term('loss')}>
-                            <path className={styles.curve} d={curve} />
+                            <path className={styles.curve} data-unfold="loss" d={curve} />
                             <text className={styles.text} x={0} y={INSET.top - 4}>
                                 loss {L_MAX}
                             </text>
@@ -111,7 +111,7 @@ export default function DpoLoss() {
                             </text>
                         </g>
                         <g {...term('loss', 'margin')}>
-                            <circle className={styles.dot} cx={point.x} cy={point.y} r={3} />
+                            <circle className={styles.dot} data-unfold="pair" cx={point.x} cy={point.y} r={3} />
                         </g>
                     </>
                 )}

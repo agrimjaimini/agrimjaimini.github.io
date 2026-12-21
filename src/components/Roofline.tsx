@@ -97,7 +97,7 @@ export default function Roofline() {
             >
                 {width > 0 && (
                     <>
-                        <line className={styles.floor} x1={0} x2={width} y1={bottom + 0.5} y2={bottom + 0.5} />
+                        <line className={styles.floor} data-unfold="floor" x1={0} x2={width} y1={bottom + 0.5} y2={bottom + 0.5} />
                         <g {...term('ridge')}>
                             <line
                                 className={styles.guide}
@@ -110,17 +110,17 @@ export default function Roofline() {
                                 ridge {ridge.toFixed(0)}
                             </text>
                         </g>
-                        <path {...term('bandwidth', 'ridge')} className={styles.curve} d={slope} />
-                        <path {...term('compute', 'ridge')} className={styles.curve} d={peak} />
+                        <path {...term('bandwidth', 'ridge')} className={styles.curve} data-unfold="slope" d={slope} />
+                        <path {...term('compute', 'ridge')} className={styles.curve} data-unfold="peak" d={peak} />
 
                         <g {...term('prefill', 'compute')}>
-                            <circle className={styles.dot} cx={prefill.x} cy={prefill.y} r={3} />
+                            <circle className={styles.dot} data-unfold="prefill" cx={prefill.x} cy={prefill.y} r={3} />
                             <text className={styles.text} x={prefill.x} y={prefill.y - 9} textAnchor="middle">
                                 prefill
                             </text>
                         </g>
                         <g {...term('decode', batch < ridge ? 'bandwidth' : 'compute')}>
-                            <circle className={styles.dot} cx={decode.x} cy={decode.y} r={3} />
+                            <circle className={styles.dot} data-unfold="decode" cx={decode.x} cy={decode.y} r={3} />
                             {/* Left of the middle the label sits below and right, under the slope;
                                 past it, above and left, where the roof leaves room */}
                             <text
