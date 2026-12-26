@@ -34,8 +34,8 @@ const role = (job: (typeof experience)[number]) => {
     return `${job.title} in ${job.location.split(',')[0]}`;
 };
 
-/** Each job as an entry the Experience sentence can open. */
-export const experienceItems: MentionItem[] = experience.map((job) => ({
+/** Each job with something to say, as an entry the Experience sentence can open. */
+export const experienceItems: MentionItem[] = experience.filter((job) => job.story).map((job) => ({
     key: job.company,
     id: experienceId(job.company),
     sub: role(job),

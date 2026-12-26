@@ -1,0 +1,25 @@
+.line { cursor: pointer; }
+.term { text-decoration: underline dotted color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 4px; cursor: default; transition: text-decoration-color 140ms; }
+.term:hover { text-decoration-color: currentColor; }
+
+/* A plus whose upright folds away when the project opens */
+.mark { position: relative; width: 11px; height: 11px; margin-top: 7px; color: var(--text-primary); }
+.mark::before, .mark::after { content: ''; position: absolute; inset: 5px 0; height: 1.25px; background: currentColor; }
+.mark::after { transform: rotate(90deg); transition: transform 360ms var(--ease-out-expo); }
+[aria-expanded='true'] > .mark::after { transform: rotate(0); }
+
+/* Opens and closes in one glide. The project that starts open doesn't replay it on load */
+.more { display: grid; grid-template-rows: minmax(0, 1fr); transition: grid-template-rows 420ms var(--ease-out-expo), opacity 260ms ease; }
+.more[hidden] { display: none; }
+.more[data-phase='closing'] { grid-template-rows: minmax(0, 0fr); opacity: 0; }
+@starting-style { .more[data-touched] { grid-template-rows: minmax(0, 0fr); opacity: 0; } }
+/* A little wider than its text, so a dot at the edge of a figure isn't cut in half */
+.clip { min-height: 0; margin: 0 -8px; padding: 0 8px; overflow: hidden; }
+
+/* The first project's figure draws once the page is running; its space is held until then */
+.figure { display: flow-root; }
+.figure[data-start] { min-height: 219px; }
+/* After the drawing, which belongs right under the words it draws */
+.more .code { margin-top: 14px; }
+
+@media (prefers-reduced-motion: reduce) { .more, .mark::after { transition: none; } }

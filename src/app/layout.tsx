@@ -24,10 +24,10 @@ export const metadata: Metadata = {
     default: 'Agrim Jaimini',
     template: '%s · Agrim Jaimini',
   },
-  description: 'Building machine learning systems and the infrastructure behind them. CS & Math at Cornell.',
+  description: 'CS and math student at Cornell. I like learning how things work by building them.',
   openGraph: {
     title: 'Agrim Jaimini',
-    description: 'ML systems and the infrastructure behind them. CS & Math at Cornell.',
+    description: 'CS and math student at Cornell. I like learning how things work by building them.',
     url: '/',
     siteName: 'Agrim Jaimini',
     type: 'website',

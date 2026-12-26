@@ -7,7 +7,7 @@ const person = {
   "@type": "Person",
   name: "Agrim Jaimini",
   url: "https://agrimjaimini.com",
-  description: "Builds machine learning systems and the infrastructure behind them. CS & Math at Cornell.",
+  description: "CS and math student at Cornell who likes learning how things work by building them.",
   affiliation: { "@type": "CollegeOrUniversity", name: "Cornell University" },
   sameAs: ["https://github.com/agrimjaimini", "https://linkedin.com/in/agrimjaimini"],
 };

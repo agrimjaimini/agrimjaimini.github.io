@@ -1,93 +1,82 @@
-/* Where the field shows from, and how far it takes to fade in. Registered, so they can slide */
-@property --edge { syntax: '<length-percentage>'; inherits: true; initial-value: 0%; }
-@property --fade { syntax: '<length-percentage>'; inherits: true; initial-value: 0%; }
+/* Everything sits on two left edges: the page's, and the second column's */
+.page { width: min(680px, 100% - 48px); margin: 0 auto; padding: clamp(64px, 12vh, 112px) 0 112px; font-size: 16px; line-height: 1.55; }
+.page h1 { font-size: 50px; line-height: 1.04; font-weight: 500; letter-spacing: -.045em; }
+.page header p { margin-top: 18px; max-width: 27em; font-size: 22px; line-height: 1.36; letter-spacing: -.018em; text-wrap: pretty; }
+.lead { color: var(--text-primary); }
+/* On the lists, the way back sits across from the title */
+.title { display: flex; justify-content: space-between; align-items: center; }
+.title a { color: var(--text-secondary); font-size: 14px; line-height: 44px; transition: color 160ms; }
+.title a:hover { color: var(--text-primary); }
+.page section { margin-top: 72px; }
+.page h2 { margin-bottom: 10px; font-size: 20px; line-height: 1.4; font-weight: 500; letter-spacing: -.02em; color: var(--text-primary); }
+.page ul { list-style: none; }
+:is(.row, .body) a { color: var(--text-primary); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 25%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color 150ms; }
+:is(.row, .body) a:hover { text-decoration-color: currentColor; }
 
-@property --lip { syntax: '<length>'; inherits: true; initial-value: 0px; }
+/* No fade at the sides, and half a gap wider each way, so the first and last dots sit
+   on the text's edges */
+.field { margin: 40px -5px 0; }
+.field canvas { height: 220px; mask-image: none; -webkit-mask-image: none; }
 
-.page { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: clamp(28px, 3.5vw, 64px); padding-left: clamp(40px, 5.5vw, 96px); }
-.text { position: relative; z-index: 1; padding-top: clamp(40px, 8vh, 84px); }
-.page[data-moved] .text main > * { animation: arrive 420ms ease-out both; }
-@keyframes arrive { from { opacity: 0; } }
-.back { color: var(--text-secondary); font-size: 13px; line-height: 44px; transition: color 160ms; }
-.back:hover { color: var(--text-primary); }
-.header { display: flex; justify-content: space-between; align-items: center; }
-.header h1 { font-size: clamp(40px, 3.5vw, 52px); line-height: 1; font-weight: 500; letter-spacing: -.05em; margin-left: -.03em; }
-.intro p { text-wrap: balance; }
-.intro { display: grid; gap: 12px; margin-top: 24px; }
-.intro p:first-child { font-size: 25px; line-height: 1.26; letter-spacing: -.03em; color: var(--text-primary); }
-.text main section { margin-top: 48px; }
-.text main h2 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
-.text main footer { margin-top: 72px; }
+/* Its name, with what it is folded behind the plus the projects use */
+.about { margin: 0 5px; color: var(--text-secondary); font-size: 14px; }
+.about button { display: flex; justify-content: space-between; width: 100%; padding: 10px 0; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: color 150ms; }
+.about button span:last-child { margin-top: 5px; color: inherit; }
+.about button[aria-expanded='true'] { color: var(--text-primary); }
+@media (hover: hover) { .about button:hover { color: var(--text-primary); } }
+.answer { display: grid; grid-template-rows: minmax(0, 0fr); opacity: 0; transition: grid-template-rows 420ms var(--ease-out-expo), opacity 260ms ease; }
+.answer[data-open] { grid-template-rows: minmax(0, 1fr); opacity: 1; }
+.answer p { min-height: 0; overflow: hidden; max-width: 34em; font-size: 16px; color: var(--text-primary); text-wrap: pretty; }
 
-.list { margin: 0 -14px; }
-.project { scroll-margin-top: 20vh; border-radius: 8px; transition: background 200ms; }
-.project[data-open] { background: var(--hover); }
-.project button { font: inherit; }
-.project h3 button { display: grid; grid-template-columns: 28px 118px minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 8px; color: var(--text-primary); transition: background 160ms; }
-.name { font-size: 18px; font-weight: 500; letter-spacing: -.025em; }
-.teaser { font-size: 15px; color: var(--text-secondary); transition: color 160ms; }
-.project h3 button:focus-visible .teaser, .project[data-open] .teaser { color: var(--text-primary); }
+.row { display: grid; grid-template-columns: 168px minmax(0, 1fr) auto; width: 100%; padding: 11px 0; text-align: left; font: inherit; color: var(--text-secondary); }
+.row > :first-child { color: var(--text-primary); font-weight: 500; }
+.did { color: var(--text-primary); text-wrap: balance; }
+.city { white-space: nowrap; }
+/* Icons hang in the first column, so every name after them starts on one line */
+.name { display: flex; align-items: center; gap: 12px; height: 25px; }
+.name svg { flex: none; overflow: visible; color: var(--text-secondary); transition: color 150ms; }
+/* Pointing at a project draws its icon in ink, and it stays drawn while open */
+.name svg path:last-child { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 420ms var(--ease-out-expo); }
+button[aria-expanded='true'] .name svg { color: var(--text-primary); }
+button[aria-expanded='true'] .name svg path:last-child { stroke-dashoffset: 0; }
+button.row > * { transition: color 150ms; }
 @media (hover: hover) {
-  .project:not([data-open]) h3 button:hover { background: var(--hover); }
-  .project h3 button:hover .teaser { color: var(--text-primary); }
+  button.row:hover > *, button.row:hover .name svg { color: var(--text-primary); }
+  button.row:hover .name svg path:last-child { stroke-dashoffset: 0; }
 }
-.panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 340ms var(--ease-out-expo), opacity 160ms; }
-.panel > div { overflow: hidden; min-height: 0; }
-.project[data-open] .panel { grid-template-rows: 1fr; opacity: 1; }
-.entry { padding: 4px 14px 18px; }
-.story { color: var(--text-secondary); }
-.term { transition: color 140ms; text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
-.term:hover { color: var(--text-primary); }
-@media (hover: hover) { .story:not(:hover) .term { text-decoration-color: transparent; } }
-.options { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
-.options em { color: inherit; }
-.options button { color: var(--text-secondary); transition: color 160ms; }
-.options button:is(:hover, [aria-pressed=true]):not(:disabled) { color: var(--text-primary); }
-.options button:disabled { opacity: .5; cursor: default; }
-.made { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 16px; font-size: 13px; }
-/* A tech name keeps its separator, and a date moves to the next line whole */
-.word { white-space: nowrap; }
-.text :global([class*='__meta']) { display: inline-block; }
-.text :global([class*='__dateline']) { text-wrap: wrap; }
 
-.stage { --edge: 0%; --fade: 13%; position: sticky; top: 0; height: 100vh; height: 100svh; transition: --edge 900ms cubic-bezier(.65, 0, .2, 1), --fade 900ms; }
-.stage[data-quiet] { --edge: calc(100% - 230px); --fade: 110px; }
-.window { height: 100%; }
-.stage canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; mask-image: linear-gradient(90deg, transparent var(--edge), #000 calc(var(--edge) + var(--fade))); }
-.caption { position: absolute; right: 18px; bottom: 16px; display: flex; gap: 18px; padding: 0 8px; font-family: var(--font-mono); font-size: 12px; white-space: pre; transition: opacity 300ms; }
-.stage[data-quiet] .caption { opacity: 0; }
-.caption span:empty { display: none; }
+.body { padding: 0 0 36px 168px; }
+.body > p { color: var(--text-primary); text-wrap: pretty; }
+.body p + p { margin-top: 6px; }
+/* The words tied to the drawing show their dotted rule once the pointer is in the text */
+@media (hover: hover) { .body > p:not(:hover) > span:not([role]) { text-decoration-color: transparent; } }
+/* No “Fig. 2” here: nothing else on the page is numbered */
+.body figcaption > :first-child > :first-child:not(:last-child) { display: none; }
 
-@media (max-width: 1023px) {
-  .page { display: flex; flex-direction: column; gap: 0; padding: 0 22px; max-width: 640px; margin: 0 auto; }
-  /* The name and introduction come first, then the field, then the rest */
-  .text, .text main { display: contents; }
-  .text main > * { order: 2; }
-  .text main > :is(.header, .intro) { order: 0; }
-  .stage { --lip: 30px; order: 1; z-index: 2; position: relative; height: 204px; margin: 30px -22px 0; background: var(--background); transition: height 700ms cubic-bezier(.65, 0, .2, 1), --lip 400ms; }
-  .stage[data-quiet] { height: 84px; }
-  .window { overflow: hidden; mask-image: linear-gradient(transparent, #000 var(--lip) calc(100% - var(--lip)), transparent); }
-  .stage canvas { height: 204px; mask-image: none; }
-  /* It scrolls away like any figure, and stays in view only while it shows what is open */
-  .stage[data-pinned] { --lip: 0px; position: sticky; top: 0; }
-  .stage[data-pinned]::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 26px; background: linear-gradient(var(--background), transparent); pointer-events: none; }
-  .project { scroll-margin-top: 224px; }
-  .caption { right: 12px; bottom: 8px; font-size: 11px; }
-  .header { padding-top: 32px; }
-  .text main section { margin-top: 40px; }
-  .header h1 { font-size: 38px; }
-  .intro { margin-top: 18px; }
-  .intro p:first-child { font-size: 22px; }
+/* Short facts, not entries: closer together, with the answer in ink and its label in gray */
+.facts .row { padding: 4px 0; }
+.facts .row > :first-child { color: inherit; font-weight: 400; }
+.page footer { margin: 80px -5px 0; padding: 0 5px; overflow-x: clip; font-size: 14px; color: var(--text-secondary); }
+/* One row of the same dots, which falls into line at the end of the page. A phone shows
+   fewer of them, not smaller ones */
+.rule { display: block; width: 690px; max-width: none; height: auto; margin: 0 0 24px -5px; }
+.foot { display: flex; justify-content: space-between; align-items: center; }
+
+@media (max-width: 599px) {
+  .field { margin-top: 28px; }
+  .field canvas { height: 180px; }
+  .page { padding-top: 56px; }
+  .page h1 { font-size: 40px; }
+  .page header p { margin-top: 16px; font-size: 19px; }
+  .page section { margin-top: 56px; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row > :nth-child(2) { grid-row: 2; grid-column: 1 / -1; text-wrap: pretty; }
+  .facts .row { grid-template-columns: 112px minmax(0, 1fr); }
+  .facts .row > :nth-child(2) { grid-row: auto; grid-column: auto; }
+  button.row > :nth-child(2) { padding-left: 40px; }
+  /* The text lines up with the name; the figures need the full width */
+  .body { padding: 4px 0 28px; }
+  .body > p { padding-left: 40px; }
 }
-@media (max-width: 480px) {
-  .project h3 button { grid-template-columns: 28px minmax(0, 1fr); gap: 0 14px; padding-block: 8px; }
-  .project h3 button svg { grid-row: 1 / 3; }
-  .teaser { grid-column: 2; font-size: 14px; }
-}
-@media (pointer: coarse) {
-  .options button { min-height: 40px; padding-inline: 4px; }
-}
-@media print {
-  .page { display: block; max-width: none; margin: 0; padding: 0; }
-  .text { padding: 0; }
-}
+
+@media (prefers-reduced-motion: reduce) { .answer, .name svg path:last-child { transition: none; } }

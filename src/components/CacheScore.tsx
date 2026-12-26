@@ -228,6 +228,8 @@ export default function CacheScore() {
                                 x={b.x + (b.x > width - 50 ? -11 : 11)}
                                 y={b.y + 4}
                                 textAnchor={b.x > width - 50 ? 'end' : 'start'}
+                                // Paper around the digits, so a dot behind them doesn't run into them
+                                style={{ paintOrder: 'stroke', stroke: 'var(--background)', strokeWidth: 5, strokeLinejoin: 'round' }}
                             >
                                 {focus === 'threshold' ? `${best.score.toFixed(2)} ${hit ? '≥' : '<'} ${THRESHOLD}` : `${bestAge}d`}
                             </text>

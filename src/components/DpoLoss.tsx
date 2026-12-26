@@ -106,7 +106,7 @@ export default function DpoLoss() {
                             <text className={styles.text} x={0} y={INSET.top - 4}>
                                 loss {L_MAX}
                             </text>
-                            <text className={styles.text} x={width} y={bottom - 6} textAnchor="end">
+                            <text className={styles.text} x={width} y={bottom - 10} textAnchor="end">
                                 0
                             </text>
                         </g>

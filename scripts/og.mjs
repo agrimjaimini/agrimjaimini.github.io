@@ -1,5 +1,5 @@
-// Draws public/og.png, the card shown when the site is linked: the homepage's
-// opening screen in small, its words on the left and the Ising field on the right.
+// Draws public/og.png, the card shown when the site is linked: the name, a line
+// from the homepage's introduction, and the Ising field on the right.
 // Run by hand: npm run og
 import { readFile, writeFile } from 'node:fs/promises';
 import { ImageResponse } from 'next/og.js';
@@ -43,8 +43,8 @@ const card = box({ width: W, height: H, position: 'relative', background: GROUND
     box({ flexDirection: 'column', height: H, padding: '76px 0 72px 76px' }, [
         box({ fontSize: 88, fontWeight: 500, lineHeight: 1, letterSpacing: -4.4, color: INK }, 'Agrim Jaimini'),
         box({ flexDirection: 'column', marginTop: 34, fontSize: 38, lineHeight: 1.26, letterSpacing: -1.1, color: INK }, [
-            box({}, 'I build machine learning systems'),
-            box({}, 'and the infrastructure behind them.'),
+            box({}, 'I like learning how things work'),
+            box({}, 'by building them.'),
         ]),
         box({ marginTop: 'auto', fontSize: 28, letterSpacing: -0.3, color: DIM }, 'agrimjaimini.com'),
     ]),

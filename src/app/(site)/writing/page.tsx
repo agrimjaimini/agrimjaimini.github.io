@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: 'Writing',
   description,
   alternates: { canonical: '/writing' },
+  // Nothing to find here until the first post
+  robots: getAllPosts().length ? undefined : { index: false },
   openGraph: {
     title: 'Writing · Agrim Jaimini',
     description,

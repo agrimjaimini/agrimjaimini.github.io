@@ -2,10 +2,12 @@ import Disclosure from './Disclosure';
 import Experience from './Experience';
 import PrintStamp from './PrintStamp';
 import Projects from './Projects';
-import { LATELY, LEAD } from './home/sections';
 import { education } from '@/data/portfolioData';
 import { EMAIL } from '@/lib/contact';
 import styles from './Resume.module.css';
+
+const LEAD = 'I build machine learning systems and the infrastructure behind them.';
+const LATELY = 'Lately, I’ve been interested in reinforcement learning, efficient inference, and AI agents.';
 
 const links = [
     { label: 'GitHub', href: 'https://github.com/agrimjaimini', print: 'github.com/agrimjaimini' },

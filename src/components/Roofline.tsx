@@ -137,7 +137,8 @@ export default function Roofline() {
                             {I_MIN}
                         </text>
                         <text className={styles.text} x={width} y={height - 4} textAnchor="end">
-                            {I_MAX} FLOP/B
+                            {/* On a phone the unit would run into the ridge's label */}
+                            {I_MAX}{width >= 380 && ' FLOP/B'}
                         </text>
                     </>
                 )}

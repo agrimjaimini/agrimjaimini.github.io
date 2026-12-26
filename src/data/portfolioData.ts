@@ -18,7 +18,7 @@ export const education: Education[] = [
                 area: "Computer Science",
                 courses: [
                     "Data Structures and Object-Oriented Programming (Java)",
-                    "Functional Programming and Advanced Data Structure (OCaml)",
+                    "Functional Programming and Advanced Data Structures (OCaml)",
                     "Analysis of Algorithms",
                     "Systems Programming",
                     "Computer Architecture",
@@ -47,8 +47,8 @@ export interface Experience {
     company: string;
     title: string;
     duration: string;
-    /** What opens under the name on screen: a few plain sentences, in the
-        same voice as the line that names it. `points` are the printed résumé's. */
+    /** The one line under the name on screen, short enough to skim. `points` are
+        the printed résumé's, and hold the detail. */
     story?: string;
     points: string[];
     location?: string;
@@ -57,16 +57,15 @@ export interface Experience {
 export const experience: Experience[] = [
     {
         company: "Ramp",
-        story: "More here once I’ve started.",
         title: "Software Engineer Intern",
         duration: "Incoming Summer 2027",
         location: "New York City, NY",
         points: []
     },
     {
-        // Team and work aren’t known yet, so the printed row has no bullets
+        // The work isn’t known yet, so the printed row has no bullets
         company: "Stripe",
-        story: "More here once I’ve started.",
+        story: "Joining the AI infrastructure team.",
         title: "Software Engineer Intern",
         duration: "Incoming 2027",
         location: "San Francisco, CA",
@@ -74,7 +73,7 @@ export const experience: Experience[] = [
     },
     {
         company: "Coinbase",
-        story: "I built a GitHub API proxy in Go that gives AI agents and internal tools one high-concurrency way into GitHub. Caching keeps agent traffic under GitHub’s rate limits. I owned it from design through rollout, worked with the teams moving onto it so the switch took little rework, and gave it metrics, dashboards, and alerts.",
+        story: "Built a GitHub API proxy in Go for internal tools and AI agents.",
         title: "Software Engineer Intern",
         duration: "May 2026 – Aug 2026",
         location: "San Francisco, CA",
@@ -86,7 +85,7 @@ export const experience: Experience[] = [
     },
     {
         company: "Texas Instruments",
-        story: "With a team of ML interns I trained a PointNet point-cloud classifier to 93% accuracy over more than ten model versions, with every config and artifact tracked in PostgreSQL. I built the event-driven Lambda pipeline that fed it over a million live data points, and served it as a containerized Flask API on EC2 with versioned releases and latency monitoring.",
+        story: "Trained a 3D point-cloud classifier and built the pipeline that runs it on live data.",
         title: "Machine Learning Engineer Intern",
         duration: "May 2025 – Jul 2025",
         location: "Dallas, TX",
@@ -100,8 +99,8 @@ export const experience: Experience[] = [
 
 export interface Project {
     title: string;
-    /** What opens under the name on screen, in prose; `highlights` are the
-        printed résumé's. `{words|term}` ties words to a part of the project's
+    /** The one line under the name on screen, short enough to skim; `highlights` are
+        the printed résumé's, and hold the detail. `{words|term}` ties words to a part of the project's
         figure, and `{{key}}` places a live piece (see `projectSlots`). */
     story?: string;
     /** In highlights, `{words|term}` marks words that light up the part of the
@@ -119,7 +118,7 @@ export interface Project {
 export const projects: Project[] = [
     {
         title: "Trace-Accel",
-        story: "A trace-driven Rust simulator that estimates {prefill|prefill} and {decode|decode} latency from {compute|compute} and {bandwidth|bandwidth} costs, and says which one {bounds the workload|ridge}. At a batch of {{batch}}, {{chip}} decodes at {{rate}} TFLOP/s.",
+        story: "Predicts whether {compute|compute} or {bandwidth|bandwidth} is the {bottleneck|ridge}. At a batch of {{batch}}, {{chip}} decodes at {{rate}} TFLOP/s.",
         summary: "Simulator for transformer inference",
         teaser: "Simulating GPU inference in Rust",
         description: "Trace-driven Rust simulator modeling transformer inference (prefill/decode) on configurable hardware, estimating latency from compute and bandwidth costs to classify workloads as compute- or memory-bound.",
@@ -132,7 +131,7 @@ export const projects: Project[] = [
     },
     {
         title: "Trellis",
-        story: "A runtime that splits {software specs|spec} into {dependency-aware parallel tasks|tasks}, runs each coding agent in its own git worktree, and holds {every merge|main} for {automated review and human approval|review}. Agents learn across tasks from a graph-and-vector memory of past runs, decisions, and review outcomes, kept in SQLite.",
+        story: "Splits a {spec|spec} into {parallel tasks|tasks}, gives each agent its own git worktree, and holds {every merge|main} for {review|review}.",
         summary: "Multi-agent orchestration runtime",
         teaser: "Coding agents working in parallel",
         description: "Runtime that splits software specs into dependency-aware parallel tasks, runs workers in git worktrees, and gates merges on automated and human review, with Claude Code and Codex as pluggable backends.",
@@ -145,7 +144,7 @@ export const projects: Project[] = [
     },
     {
         title: "Lore",
-        story: "A shared research memory that AI agents pay to read, per query, through x402 micropayments, with 80% going to whoever did the research. Each query ranks cached results by {similarity|similarity}, {freshness|freshness}, and {an LLM judge’s grade|quality}, then {serves the best one or researches again|threshold}.",
+        story: "Agents pay per query for cached research, ranked by {similarity|similarity}, {freshness|freshness}, and {quality|quality}. Whoever did the research gets 80%.",
         summary: "Shared memory market for AI agents",
         teaser: "A research marketplace for AI agents",
         description: "Shared research-memory layer where AI agents cache and resell deep-research results, paying per retrieval via x402 machine-to-machine micropayments.",
@@ -158,7 +157,7 @@ export const projects: Project[] = [
     },
     {
         title: "EuclidRL",
-        story: "The model is Qwen2.5-Math-1.5B, trained on the recipe from DeepSeek-Prover-V1.5. After supervised fine-tuning, GRPO samples {32 proofs|group} of each theorem and {Lean checks every one|reward}: 1 if it verifies, 0 if not. Each proof is pushed by {how it scored against its group|advantage}, so no critic model is needed. A group that all passes or all fails teaches nothing.",
+        story: "Samples {32 proofs|group} per theorem, {checks each one in Lean|reward}, and {rewards the ones that pass|advantage}.",
         summary: "RL theorem prover in Lean 4",
         teaser: "Training a model to prove theorems in Lean",
         description: "Cornell Data Science pipeline that fine-tunes Qwen2.5-Math-1.5B on Lean 4 proofs, then trains it with GRPO on binary rewards from the Lean verifier, following DeepSeek-Prover-V1.5.",
@@ -172,7 +171,7 @@ export const projects: Project[] = [
     },
     {
         title: "DPO Alignment Stack",
-        story: "SFT and DPO trainers in PyTorch that preference-tune Mistral 7B on Anthropic’s HH data, with bfloat16 and gradient checkpointing for memory-efficient runs on an A100. The {DPO loss|loss} pushes hardest on the pairs the model gets wrong, and the evals track preference accuracy, {reward margin|margin}, and perplexity.",
+        story: "The {DPO loss|loss} pushes Mistral 7B toward the better of two replies, hardest where it’s {most wrong|margin}.",
         summary: "Preference-tuning Mistral 7B (DPO)",
         teaser: "Tuning Mistral with human feedback",
         description: "Built Direct Preference Optimization training stack on Anthropic HH preferences with SFT pretraining and DPO fine-tuning loops using custom PyTorch trainers. Added mixed-precision/bfloat16, gradient checkpointing, and tokenizer/model consistency guards for stable, memory-efficient Mistral 7B runs. Delivered Colab-ready configs with CLI overrides plus evaluation for preference accuracy, reward margin, perplexity, and qualitative generations in a YAML-driven A100 workflow.",
@@ -200,7 +199,7 @@ export const projects: Project[] = [
     },
     {
         title: "OCaml-Git",
-        story: "A Git-style version control system in OCaml, with staging, branching, and remote push and pull. Storage is content-addressed: {blobs|blobs}, {trees|trees}, and {commits|commits} are filed under the digest of their contents for O(1) lookups. Built test-first with OUnit.",
+        story: "Staging, branching, and remotes, with {blobs|blobs}, {trees|trees}, and {commits|commits} stored by the hash of their contents.",
         summary: "Git-style version control in OCaml",
         teaser: "Rebuilding Git from scratch",
         description: "OCaml-built Git-style VCS with staging, branching, and remote push/pull. Content-addressable storage with digest hashing for O(1) lookups; hardened via TDD with OUnit.",
@@ -266,35 +265,5 @@ export const now: { updated: string; items: NowItem[] } = {
         { label: "Reading", works: [{ title: "Dune", by: "Frank Herbert", href: "https://en.wikipedia.org/wiki/Dune_(novel)" }] },
         { label: "Watching", works: [{ title: "Slow Horses", href: "https://en.wikipedia.org/wiki/Slow_Horses_(TV_series)" }] },
         { label: "Listening to", works: [{ title: "For All the Dogs", by: "Drake", href: "https://en.wikipedia.org/wiki/For_All_the_Dogs" }] },
-        {
-            label: "Rewatching",
-            works: [{ title: "Luka Dončić", href: "https://www.youtube.com/watch?v=fqSTGIgHabI" }],
-            after: "make it look easy",
-        },
     ],
 };
-
-/**
- * The screen version of Experience and Projects: a few sentences, each set on
- * its own line. `[Name]` (or `[Name|label]`) marks a name that opens its entry
- * above directly under its sentence; unmarked names are plain text. The
- * printed résumé still uses the full lists.
- */
-export const experienceLines = [
-    { year: "2027", text: "I’ll join [Stripe] in San Francisco and spend the summer at [Ramp] in NYC." },
-    { year: "2026", text: "At [Coinbase], I built a GitHub API proxy for AI agents and internal tools." },
-    { year: "2025", text: "At [Texas Instruments], I trained a 3D point-cloud classifier." },
-];
-
-export const educationLines = [
-    { year: "2028", text: "I’m double majoring in computer science and mathematics at [Cornell University|Cornell]." },
-];
-
-export const projectLines = [
-    "[Trellis]",
-    "[Lore]",
-    "[Trace-Accel]",
-    "[EuclidRL]",
-    "[DPO Alignment Stack|DPO]",
-    "[OCaml-Git]",
-];

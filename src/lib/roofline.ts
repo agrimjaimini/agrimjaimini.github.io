@@ -21,7 +21,7 @@ interface Setting {
     logBatch: number;
 }
 
-let setting: Setting = { chip: 0, logBatch: 0 };
+let setting: Setting = { chip: 0, logBatch: 9 };
 const listeners = new Set<() => void>();
 
 export function setRoofline(next: Partial<Setting>) {
@@ -36,6 +36,6 @@ function subscribe(listener: () => void) {
     };
 }
 
-const initial: Setting = { chip: 0, logBatch: 0 };
+const initial: Setting = { chip: 0, logBatch: 9 };
 
 export const useRoofline = () => useSyncExternalStore(subscribe, () => setting, () => initial);

@@ -10,5 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${SITE}/writing/${post.slug}`,
     lastModified: post.date,
   }));
-  return [{ url: SITE }, { url: `${SITE}/writing` }, { url: `${SITE}/reading` }, ...posts];
+  // The Writing page is listed once it has a post
+  return [{ url: SITE }, { url: `${SITE}/reading` }, ...(posts.length ? [{ url: `${SITE}/writing` }, ...posts] : [])];
 }
